@@ -1,0 +1,83 @@
+<link rel="stylesheet" href="/css/game-details.css">
+
+<div class="game-details-container">
+
+    <!-- LEFT: MEDIA -->
+    <div class="media-section">
+
+        {{#if game.movies.[0]}}
+            <video class="main-media" controls autoplay muted loop>
+                <source src="{{game.movies.[0]}}" type="video/mp4">
+            </video>
+        {{else}}
+            <img src="{{game.header_image}}" class="main-media">
+        {{/if}}
+
+        <div class="screenshot-row">
+            {{#each game.screenshots}}
+                <img src="{{this}}" class="screenshot-thumb">
+            {{/each}}
+        </div>
+    </div>
+
+    <!-- RIGHT: INFO PANEL -->
+    <div class="info-panel">
+        
+        <h2>{{game.name}}</h2>
+
+        <p class="short-desc">{{game.short_description}}</p>
+
+        <div class="info-block">
+            <strong>Price:</strong>
+            {{#if game.price}}
+                ${{game.price}}
+            {{else}}
+                Free to Play
+            {{/if}}
+        </div>
+
+        <div class="info-block">
+            <strong>Release Date:</strong> {{game.release_date}}
+        </div>
+
+        <div class="info-block">
+            <strong>Developer:</strong><br>
+            {{#each game.developers}}
+                {{this}}<br>
+            {{/each}}
+        </div>
+
+        <div class="info-block">
+            <strong>Publisher:</strong><br>
+            {{#each game.publishers}}
+                {{this}}<br>
+            {{/each}}
+        </div>
+
+        <div class="info-block">
+            <strong>Genres:</strong><br>
+            {{#each game.genres}}
+                <span class="badge">{{this}}</span>
+            {{/each}}
+        </div>
+
+        <div class="info-block">
+            <strong>Tags:</strong><br>
+            {{#each ../tags}}
+                <span class="tag-badge">{{this}}</span>
+            {{/each}}
+        </div>
+
+        <button class="btn-primary">Add to Wishlist</button>
+    </div>
+
+</div>
+
+<hr>
+
+<div class="about-section">
+    <h3>About The Game</h3>
+    <p>{{game.about_the_game}}</p>
+</div>
+
+<a href="/archie-game-store-all" class="back-link">← Back to all games</a>

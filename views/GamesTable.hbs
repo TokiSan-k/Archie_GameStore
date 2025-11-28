@@ -1,0 +1,42 @@
+<h2>All Games</h2>
+
+<table border="1" width="100%" cellpadding="5" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th>App ID</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {{#each games}}
+        <tr>
+            <td>
+                {{#if this.header_image}}
+                    <img src="{{this.header_image}}" width="100">
+                {{else}}
+                    No Image
+                {{/if}}
+            </td>
+
+            <td>{{this.app_id}}</td>
+            <td>{{this.name}}</td>
+
+            <td>
+                {{#if this.price_overview.final}}
+                    ${{this.price_overview.final}}
+                {{else}}
+                    Free
+                {{/if}}
+            </td>
+
+            <td>
+                <a href="/archie-game?id={{this.app_id}}">View</a>
+            </td>
+        </tr>
+        {{/each}}
+    </tbody>
+</table>
