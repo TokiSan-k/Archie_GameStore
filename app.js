@@ -1,4 +1,4 @@
-require("dotenv").config();
+require('dotenv').config();
 const express = require("express");
 const mongoose = require("mongoose");
 const serverConfig = require("./config/serverConfig.js");
@@ -11,17 +11,9 @@ app.use(express.urlencoded({ extended: true }));
 const exphbs = require("express-handlebars");
 
 // Database connection
-const dbConnect = async () => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("Server Connected to Archie GameStore online database");
-  } catch (err) {
-    console.error("MongoDB connection error:", err);
-    process.exit(1);
-  }
-};
-
-dbConnect();
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log("Server Connected to Archie GameStore online database"))
+  .catch((err) => console.error("Airbnb DB connection error:", err));
 
 // Set up Handlebars view engine
 
