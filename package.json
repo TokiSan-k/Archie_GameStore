@@ -1,0 +1,19 @@
+{
+  "name": "archie_gamestore",
+  "version": "1.0.0",
+  "description": "This is a online game store based on Steam Game Dataset",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Group 2",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-handlebars": "^8.0.4",
+    "JSONStream": "^1.3.5",
+    "mongodb": "^7.0.0",
+    "mongoose": "^9.0.0"
+  }
+}
