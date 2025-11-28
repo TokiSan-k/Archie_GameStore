@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const getDb = require("../config/getDB");
 
 // helper: read from both collections
 async function readBothCollections(filter = {}, limit = 1000) {
