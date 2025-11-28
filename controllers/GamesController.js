@@ -31,7 +31,7 @@ exports.getAllGames = async (req, res) => {
 
 exports.getGameDetails = async (req, res) => {
     const id = parseInt(req.query.id);
-    const db = mongoose.connection.db;
+    const db = await getDb();
 
     let game = await db.collection("games_half1").findOne({ app_id: id });
     if (!game) game = await db.collection("games_half2").findOne({ app_id: id });
