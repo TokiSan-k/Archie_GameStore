@@ -13,7 +13,7 @@ const exphbs = require("express-handlebars");
 // Database connection
 const dbConnect = async () => {
   try {
-    await mongoose.connect(serverConfig.mongoURI);
+    await mongoose.connect(process.env.MONGO_URI);
     console.log("Server Connected to Archie GameStore online database");
   } catch (err) {
     console.error("MongoDB connection error:", err);

@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 // helper: read from both collections
-async function readBothCollections(filter = {}, limit = 1000) {
+async function readBothCollections(filter = {}, limit = 100) {
     const db = mongoose.connection.db;
 
     const col1 = await db.collection("games_half1")
