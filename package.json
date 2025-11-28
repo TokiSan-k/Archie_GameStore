@@ -1,3 +1,19 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:b4cde23d6d64012c2e33d1f3e7316a065c0b394e8ce35e2c903e0ab29445dc0d
-size 461
+{
+  "name": "archie_gamestore",
+  "version": "1.0.0",
+  "description": "This is a online game store based on Steam Game Dataset",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Group 2",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-handlebars": "^8.0.4",
+    "JSONStream": "^1.3.5",
+    "mongodb": "^7.0.0",
+    "mongoose": "^9.0.0"
+  }
+}
