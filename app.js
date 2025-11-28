@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require("express");
 const mongoose = require("mongoose");
-const serverConfig = require("./config/serverConfig.js");
+const serverConfig = require("./config/serverConfig");
 const path = require('path')
 const app = express();
 
