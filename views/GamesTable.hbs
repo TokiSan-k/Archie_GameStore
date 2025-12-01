@@ -26,8 +26,8 @@
             <td>{{this.name}}</td>
 
             <td>
-                {{#if this.price_overview.final}}
-                    ${{this.price_overview.final}}
+                {{#if this.price}}
+                    ${{this.price}}
                 {{else}}
                     Free
                 {{/if}}
@@ -38,5 +38,15 @@
             </td>
         </tr>
         {{/each}}
+        
     </tbody>
 </table>
+<div class="pagination">
+    {{#if prevPage}}
+        <a href="/archie-game-store-all?page={{prevPage}}">Previous</a>
+    {{/if}}
+
+    <span>Page {{currentPage}}</span>
+
+    <a href="/archie-game-store-all?page={{nextPage}}">Next</a>
+</div>
