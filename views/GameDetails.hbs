@@ -5,20 +5,51 @@
     <!-- LEFT: MEDIA -->
     <div class="media-section">
 
-        {{#if game.movies.[0]}}
-            <video class="main-media" controls autoplay muted loop>
-                <source src="{{game.movies.[0]}}" type="video/mp4">
-            </video>
-        {{else}}
-            <img src="{{game.header_image}}" class="main-media">
-        {{/if}}
+        <!-- Main Media Wrapper -->
+        <div id="mainMediaWrapper">
+            {{#if game.movies.[0]}}
+                <video class="main-media" autoplay muted loop data-type="video" data-src="{{game.movies.[0]}}">
+                    <source src="{{game.movies.[0]}}" type="video/mp4">
+                </video>
+            {{else}}
+                <img 
+                    class="main-media"
+                    src="{{game.header_image}}"
+                    alt="{{game.name}}"
+                    data-type="image"
+                    data-src="{{game.header_image}}">
+            {{/if}}
+        </div>
 
+        <!-- Thumbnails (video + screenshots) -->
         <div class="screenshot-row">
+
+            {{!-- Add video as first thumbnail if exists --}}
+            {{#if game.movies.[0]}}
+                <video 
+                    class="screenshot-thumb"
+                    muted
+                    loop
+                    data-type="video"
+                    data-src="{{game.movies.[0]}}">
+                    <source src="{{game.movies.[0]}}" type="video/mp4">
+                </video>
+            {{/if}}
+
+            {{!-- Screenshot thumbnails --}}
             {{#each game.screenshots}}
-                <img src="{{this}}" class="screenshot-thumb">
+                <img 
+                    src="{{this}}" 
+                    class="screenshot-thumb"
+                    alt="Screenshot"
+                    data-type="image"
+                    data-src="{{this}}"
+                    onerror="this.src='https://via.placeholder.com/150x80?text=No+Image'">
             {{/each}}
+
         </div>
     </div>
+
 
     <!-- RIGHT: INFO PANEL -->
     <div class="info-panel">
@@ -81,3 +112,63 @@
 </div>
 
 <a href="/archie-game-store-all" class="back-link">← Back to all games</a>
+
+
+
+<!-- JS FOR MEDIA INTERACTION  -->
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const wrapper = document.getElementById("mainMediaWrapper");
+    const thumbs = Array.from(document.querySelectorAll(".screenshot-thumb"));
+
+    // Helper to render media dynamically
+    function renderMain(type, src) {
+        wrapper.innerHTML = "";
+
+        if (type === "video") {
+            const video = document.createElement("video");
+            video.className = "main-media";
+            video.autoplay = true;
+            video.muted = true;
+            video.loop = true;
+
+            const source = document.createElement("source");
+            source.src = src;
+            source.type = "video/mp4";
+
+            video.appendChild(source);
+            wrapper.appendChild(video);
+        } 
+        else {
+            const img = document.createElement("img");
+            img.className = "main-media";
+            img.src = src;
+            wrapper.appendChild(img);
+        }
+    }
+
+    // Clicking thumbnails updates main media
+    thumbs.forEach((thumb) => {
+        thumb.addEventListener("click", () => {
+            const type = thumb.dataset.type || "image";
+            const src = thumb.dataset.src;
+            renderMain(type, src);
+        });
+    });
+
+    // Auto-rotation through all media
+    if (thumbs.length > 0) {
+        let index = 0;
+        setInterval(() => {
+            const thumb = thumbs[index];
+            const type = thumb.dataset.type || "image";
+            const src = thumb.dataset.src;
+
+            renderMain(type, src);
+
+            index = (index + 1) % thumbs.length;
+        }, 4000);
+    }
+});
+</script>

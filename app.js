@@ -16,12 +16,33 @@ mongoose.connect(process.env.MONGO_URI)
   .catch((err) => console.error("Airbnb DB connection error:", err));
 
 // Set up Handlebars view engine
-
 app.engine(
   "hbs",
   exphbs.engine({
     extname: ".hbs",
-    layoutsDir: false,
+    defaultLayout: "main",
+    layoutsDir: path.join(__dirname, "views", "layouts"),
+    helpers: {
+      eq: (a, b) => a === b,
+      buildQueryString: (query, page) => {
+        const params = new URLSearchParams();
+        params.append('page', page);
+
+        // Add filters only if they have values
+        if (query.search) params.append('search', query.search);
+        if (query.genre) params.append('genre', query.genre);
+        if (query.minPrice) params.append('minPrice', query.minPrice);
+        if (query.maxPrice) params.append('maxPrice', query.maxPrice);
+        if (query.rating) params.append('rating', query.rating);
+
+        return params.toString();
+      },
+      formatPrice: (price) => {
+        // Convert to number and format to 2 decimal places
+        const numPrice = parseFloat(price);
+        return isNaN(numPrice) ? '0.00' : numPrice.toFixed(2);
+      }
+    }
   })
 );
 
