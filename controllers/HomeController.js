@@ -43,12 +43,8 @@ exports.getHome = async (req, res, next) => {
       query.metacritic_score = { $gte: parseInt(rating) };
     }
 
-    // Debug logging
-    console.log("Query:", JSON.stringify(query, null, 2));
-
     // Get total count for pagination
     const total = await collection.countDocuments(query);
-    console.log("Total found:", total);
 
     const totalPages = Math.ceil(total / limit);
 
@@ -58,9 +54,6 @@ exports.getHome = async (req, res, next) => {
       .skip(skip)
       .limit(limit)
       .toArray();
-
-    console.log("Games returned:", games.length);
-
     // Get unique genres for filter (from games_half1)
     let allGenres = [];
     try {

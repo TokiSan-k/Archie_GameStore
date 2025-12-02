@@ -11,7 +11,7 @@
     <header>
         <nav>
             <div class="logo">
-                <img src="/images/Icon.jpg" alt="Archie GameStore" class="logo-img">
+                <img src="/images/Icon.png" alt="Archie GameStore" class="logo-img">
             </div>
             <div class="nav-right">
                 <ul class="nav-links">
@@ -39,28 +39,6 @@
         <p>&copy; 2025 Archie GameStore. All rights reserved.</p>
     </footer>
 
-    <script>
-        // Theme toggle functionality
-        const toggle = document.getElementById('theme-toggle');
-        const body = document.body;
-
-        // Check for saved theme preference or default to dark mode
-        const currentTheme = localStorage.getItem('theme') || 'dark';
-        if (currentTheme === 'light') {
-            body.classList.add('light-mode');
-            toggle.checked = true;
-        }
-
-        // Toggle theme on checkbox change
-        toggle.addEventListener('change', function() {
-            if (this.checked) {
-                body.classList.add('light-mode');
-                localStorage.setItem('theme', 'light');
-            } else {
-                body.classList.remove('light-mode');
-                localStorage.setItem('theme', 'dark');
-            }
-        });
-    </script>
+    <script src="/js/toggle.js"></script>
 </body>
 </html>

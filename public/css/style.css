@@ -18,10 +18,10 @@
 /* Light Mode Variables */
 body.light-mode {
     --bg-color: #f5f3e8;
-    --card-bg: #ffffff;
+    --card-bg: #f5f3e8;
     --text-color: #d4a017;
     --header-bg: #f5f3e8;
-    --filter-bg: #ffffff;
+    --filter-bg: #f5f3e8;
 }
 
 body {
@@ -92,8 +92,8 @@ nav {
 
 .nav-link {
     position: relative;
-    font-size: 1.1em;
-    font-weight: 500;
+    font-size: 1.3em;
+    font-weight: 700;
     color: var(--text-color);
     text-decoration: none;
     padding: 6px 20px;
