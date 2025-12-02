@@ -68,6 +68,10 @@ app.get("/", (req, res) => {
 const gamesRoutes = require("./routes/GameRoute.js");
 app.use("/", gamesRoutes);
 
+const apiGameRoutes = require("./routes/ApiGameRoute.js");
+app.use("/api/archie-game", apiGameRoutes);
+
+
 // Start server
 app.listen(serverConfig.port, () => {
   console.log(`Server running on port ${serverConfig.port}`);
