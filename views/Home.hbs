@@ -1,16 +1,84 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Archie: Game Store</title>
-</head>
-<body>
-    <h1>Archie: Game Store</h1>
+<div class="filter-section">
+    <form action="/archie-home" method="GET" style="display: flex; flex-wrap: wrap; gap: 20px; width: 100%; justify-content: center; align-items: center;">
+        <div class="filter-group">
+            <label for="search">Search Name</label>
+            <input type="text" id="search" name="search" placeholder="e.g. Legend of Rome" value="{{query.search}}">
+        </div>
+        
+        <div class="filter-group">
+            <label for="genre">Genre</label>
+            <select id="genre" name="genre">
+                <option value="">All Genres</option>
+                {{#each genres}}
+                    <option value="{{this}}" {{#if (eq this ../query.genre)}}selected{{/if}}>{{this}}</option>
+                {{/each}}
+            </select>
+        </div>
 
-    <p>
-        <span style="font-weight: bold; font-size:large">Welcome to Archie.</span> Your one place to add all your faviorite games in your library.
-    </p>
-    <p>Website undercontruction. Sorry for inconvinence.</p>
-</body>
-</html>
+        <div class="filter-group">
+            <label for="minPrice">Min Price</label>
+            <input type="number" id="minPrice" name="minPrice" placeholder="0" step="0.01" value="{{query.minPrice}}">
+        </div>
+
+        <div class="filter-group">
+            <label for="maxPrice">Max Price</label>
+            <input type="number" id="maxPrice" name="maxPrice" placeholder="100" step="0.01" value="{{query.maxPrice}}">
+        </div>
+
+        <div class="filter-group">
+            <label for="rating">Min Metacritic Score</label>
+            <input type="number" id="rating" name="rating" placeholder="0-100" min="0" max="100" value="{{query.rating}}">
+        </div>
+
+        <button type="submit" class="filter-btn">Filter</button>
+        <button type="button" class="filter-btn"><a href="/archie-home" style="background-color: #d4a017;color: #000; text-decoration: none;">Reset</a></button>
+    </form>
+</div>
+
+<div class="cards">
+    {{#each games}}
+    <div class="card">
+        <div class="card-image">
+            <img src="{{this.header_image}}" alt="{{this.name}}" onerror="this.src='https://via.placeholder.com/300x150?text=No+Image'">
+        </div>
+        <div class="card-content">
+            <h3>{{this.name}}</h3>
+            <div class="price">${{formatPrice this.price}}</div>
+            
+            <div class="optional-fields">
+                {{#if this.release_date}}
+                <p><i class="fas fa-calendar"></i> {{this.release_date}}</p>
+                {{/if}}
+                {{#if this.metacritic_score}}
+                <p><i class="fas fa-star"></i> {{this.metacritic_score}}</p>
+                {{/if}}
+                {{#if this.genres}}
+                <p><i class="fas fa-gamepad"></i> {{this.genres}}</p>
+                {{/if}}
+            </div>
+
+            <div class="card-actions">
+                <a href="#" class="btn-read-more">Read More</a>
+                <a href="#" class="btn-add-cart">Add to Cart</a>
+            </div>
+        </div>
+    </div>
+    {{else}}
+    <p style="color: white; font-size: 1.2em;">No games found matching your criteria.</p>
+    {{/each}}
+</div>
+
+<!-- Pagination Controls -->
+{{#if pagination.totalPages}}
+<div class="pagination">
+    {{#if pagination.hasPrev}}
+    <a href="/archie-home?{{buildQueryString query pagination.prevPage}}" class="page-link">&laquo; Prev</a>
+    {{/if}}
+    
+    <span class="page-info">Page {{pagination.page}} of {{pagination.totalPages}}</span>
+    
+    {{#if pagination.hasNext}}
+    <a href="/archie-home?{{buildQueryString query pagination.nextPage}}" class="page-link">Next &raquo;</a>
+    {{/if}}
+</div>
+{{/if}}
