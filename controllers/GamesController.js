@@ -22,82 +22,110 @@ async function readBothCollections(filter = {}, limit = 10, skip = 0) {
 
 exports.getAllGames = async (req, res, next) => {
   try {
-    // Ensure DB is connected
+    // Ensure DB connection
     if (mongoose.connection.readyState !== 1) {
       await new Promise(resolve => mongoose.connection.once('connected', resolve));
     }
+
     const db = mongoose.connection.db;
     const collection = db.collection('games_half1');
 
-    // Pagination parameters
+    // Pagination
     const page = parseInt(req.query.page) || 1;
     const limit = 12;
     const skip = (page - 1) * limit;
 
-    // Build Query for Filtering
+    // Filters from request
+    const { search, minPrice, maxPrice, genre, rating } = req.query;
+
+    // Base Query (ignore empty names)
     const query = {
       name: { $exists: true, $ne: "" }
     };
 
-    const { search, minPrice, maxPrice, genre, rating } = req.query;
-
-    // Search filter - partial name matching
-    if (search && typeof search === 'string' && search.trim() !== '') {
-      query.name = { $regex: search.trim(), $options: 'i' };
+    // --------------------------
+    // ESCAPE REGEX SPECIAL CHARS
+    // --------------------------
+    function escapeRegex(text) {
+      return text.replace(/[-[\]{}()*+?.,\\^$|#]/g, "\\$&");
     }
 
-    // Price Filter
+    // --------------------------
+    // SEARCH FILTER
+    // --------------------------
+    if (search && search.trim() !== "") {
+      const escapedSearch = escapeRegex(search.trim());
+      query.name = { $regex: new RegExp(escapedSearch, "i") };
+    }
+
+    // --------------------------
+    // PRICE FILTER
+    // --------------------------
     if (minPrice || maxPrice) {
       query.price = {};
       if (minPrice) query.price.$gte = parseFloat(minPrice);
       if (maxPrice) query.price.$lte = parseFloat(maxPrice);
     }
 
-    // Genre Filter - use $in for array matching
-    if (genre && typeof genre === 'string' && genre.trim() !== '') {
+    // --------------------------
+    // GENRE FILTER
+    // --------------------------
+    if (genre && genre.trim() !== "") {
       query.genres = { $in: [genre.trim()] };
     }
 
-    // Rating Filter
+    // --------------------------
+    // RATING FILTER
+    // --------------------------
     if (rating) {
       query.metacritic_score = { $gte: parseInt(rating) };
     }
 
-    // Get total count for pagination
+    // --------------------------
+    // PAGINATION COUNT
+    // --------------------------
     const total = await collection.countDocuments(query);
-
     const totalPages = Math.ceil(total / limit);
 
-    // Fetch paginated data
+    // --------------------------
+    // FETCH GAMES
+    // --------------------------
     const games = await collection.find(query)
-      .sort({ metacritic_score: -1 }) // Sort by rating descending
+      .sort({ metacritic_score: -1 })
       .skip(skip)
       .limit(limit)
       .toArray();
-    // Get unique genres for filter (from games_half1)
+
+    // --------------------------
+    // GET ALL GENRES
+    // --------------------------
     let allGenres = [];
     try {
       allGenres = await collection.distinct('genres');
+      allGenres = allGenres.filter(g => g && g.trim() !== "").sort();
     } catch (e) {
       console.log("Error fetching genres:", e);
     }
-    allGenres.sort();
 
+    // --------------------------
+    // RENDER VIEW
+    // --------------------------
     res.render('GamesHome', {
-      games: games,
+      games,
       genres: allGenres,
       query: req.query,
       pagination: {
-        page: page,
-        totalPages: totalPages,
+        page,
+        totalPages,
         hasPrev: page > 1,
         hasNext: page < totalPages,
         prevPage: page - 1,
         nextPage: page + 1
       }
     });
+
   } catch (err) {
-    console.error("Error in getHome:", err);
+    console.error("Error in getAllGames:", err);
     next(err);
   }
 };

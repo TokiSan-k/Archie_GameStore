@@ -1,0 +1,19 @@
+{{! views/publisher/PublisherHome.hbs }}
+<link rel="stylesheet" href="/css/login.css">
+
+<section class="dashboard">
+    <h2>Welcome, {{username}}</h2>
+
+    <div class="dashboard-card">
+        <p>Your role: <strong>{{role}}</strong></p>
+
+        <ul class="dashboard-actions">
+            <li><a href="/publisher/add-game">Add New Game</a></li>
+            <li><a href="/publisher/manage-games">Manage Your Games</a></li>
+            <li><a href="/publisher/stats">View Stats</a></li>
+
+            <!-- FIXED: logout route -->
+            <li><a href="/auth/logout">Logout</a></li>
+        </ul>
+    </div>
+</section>
