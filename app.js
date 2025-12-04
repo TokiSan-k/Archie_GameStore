@@ -71,6 +71,9 @@ app.use("/", gamesRoutes);
 const apiGameRoutes = require("./routes/ApiGameRoute.js");
 app.use("/api/archie-game", apiGameRoutes);
 
+const apiLoginRoutes = require("./routes/AuthRoutes.js");
+app.use("/auth", apiLoginRoutes);
+
 
 // Start server
 app.listen(serverConfig.port, () => {

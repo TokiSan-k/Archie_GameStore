@@ -13,11 +13,33 @@
             <div class="logo">
                 <img src="/images/icon.png" alt="Archie GameStore" class="logo-img">
             </div>
+
             <div class="nav-right">
                 <ul class="nav-links">
-                    <li><a href="/archie-home" class="nav-link">Home<span class="link-underline"></span></a></li>
-                    <!-- Add more nav links as needed -->
+                    <li>
+                        <a href="/archie-home" class="nav-link">
+                            Home<span class="link-underline"></span>
+
+                        </a>
+                        <a href="/auth/login" class="nav-link">
+                            Login<span class="link-underline"></span>
+                            
+                        </a>
+                    </li>
                 </ul>
+
+                {{!-- SHOW THIS ONLY IF USER IS LOGGED IN --}}
+                {{#if username}}
+                <div class="user-box">
+                    <i class="fa-solid fa-user user-icon"></i>
+                    <span class="user-name">{{username}}</span>
+
+                    <a href="/auth/logout" class="logout-btn">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </a>
+                </div>
+                {{/if}}
+
                 <div class="toggle-switch">
                     <input type="checkbox" id="theme-toggle">
                     <label for="theme-toggle">
