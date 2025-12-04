@@ -1,26 +1,21 @@
 const mongoose = require("mongoose");
-const getDb = require("../config/getDB");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const authDb = require("../dao/authDb");
 
-// SHOW LOGIN PAGE
 exports.showLoginPage = (req, res) => {
-    res.render("auth/Login");   // views/auth/Login.hbs
+    res.render("auth/Login");
 };
 
-// SHOW REGISTER PAGE
 exports.showRegisterPage = (req, res) => {
-    res.render("auth/Register"); // views/auth/Register.hbs
+    res.render("auth/Register");
 };
 
-// HANDLE REGISTER FORM
 exports.registerUser = async (req, res) => {
     const { username, password, role } = req.body;
 
     try {
-        const db = await getDb();
-
-        const existing = await db.collection("users").findOne({ username });
+        const existing = await authDb.findUserByUsername(username);
         if (existing) {
             return res.render("auth/Register", { 
                 error: "Username already exists" 
@@ -29,10 +24,10 @@ exports.registerUser = async (req, res) => {
 
         const passwordHash = await bcrypt.hash(password, 10);
 
-        await db.collection("users").insertOne({
+        await authDb.createNewUser({
             username,
             passwordHash,
-            role   // save role too
+            role 
         });
 
         return res.redirect("/auth/login");
@@ -45,13 +40,11 @@ exports.registerUser = async (req, res) => {
     }
 };
 
-// HANDLE LOGIN
 exports.loginUser = async (req, res) => {
     const { username, password } = req.body;
 
     try {
-        const db = await getDb();
-        const user = await db.collection("users").findOne({ username });
+        const user = await authDb.findUserByUsername(username);
 
         if (!user) {
             return res.render("auth/Login", {
@@ -67,21 +60,18 @@ exports.loginUser = async (req, res) => {
             });
         }
 
-        // Create JWT token
         const token = jwt.sign(
-            { userId: user._id, username: user.username },
+            { userId: user._id, username: user.username, role: user.role },
             process.env.JWT_SECRET,
             { expiresIn: "1h" }
         );
 
-        // Store token in cookie
         res.cookie("token", token, {
             httpOnly: true,
-            secure: false,
+            secure: process.env.NODE_ENV === 'production',
             maxAge: 3600000
         });
 
-        // SUCCESS → Redirect to game store home page
         return res.redirect("/archie-game-store-all");
 
     } catch (err) {
@@ -92,7 +82,6 @@ exports.loginUser = async (req, res) => {
     }
 };
 
-// LOGOUT
 exports.logoutUser = (req, res) => {
     res.clearCookie("token");
     res.redirect("/auth/login");

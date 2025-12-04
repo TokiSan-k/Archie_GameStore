@@ -45,7 +45,13 @@
         </div>
         <div class="card-content">
             <h3>{{this.name}}</h3>
-            <div class="price">${{formatPrice this.price}}</div>
+            <div class="price">
+                {{#if (eq this.price 0)}}
+                    Free
+                {{else}}
+                    ${{formatPrice this.price}}
+             {{/if}}
+            </div>
             
             <div class="optional-fields">
                 {{#if this.release_date}}
