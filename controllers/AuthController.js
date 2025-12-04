@@ -72,6 +72,10 @@ exports.loginUser = async (req, res) => {
             maxAge: 3600000
         });
 
+        if (user.role === 'publisher') {
+            return res.redirect("/auth/publisher/home");
+        }
+
         return res.redirect("/archie-game-store-all");
 
     } catch (err) {
