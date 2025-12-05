@@ -6,7 +6,7 @@ const {isAuth, isPublisher } = require("../middleware/authMiddleware");
 router.get("/login", auth.showLoginPage);
 router.post("/login", auth.loginUser);
 
-router.get("/register", isAuth, auth.showRegisterPage);
+router.get("/register", auth.showRegisterPage);
 router.post("/register", auth.registerUser);
 
 router.get("/logout", auth.logoutUser);
