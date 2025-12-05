@@ -46,8 +46,7 @@ exports.getAllGames = async (req, res, next) => {
 
 exports.getGameDetails = async (req, res) => {
     const id = parseInt(req.query.id);
-
-    // FIND GAME (Controller is unaware of the single collection change)
+    
     const game = await gamesDb.findGameById({ id });
 
     if (!game) return res.send("Game not found");

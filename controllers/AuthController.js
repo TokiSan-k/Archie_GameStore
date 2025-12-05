@@ -2,12 +2,23 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const authDb = require("../dao/authDb");
+const { clearTokenCookie } = require("../util/util.js")
+
+
+const jwt_token_Expire = "2h";
+const res_cookie_Age = 2 * 3600000 // 1hr = 3600000 * 2 Number of hrs.
 
 exports.showLoginPage = (req, res) => {
+    const token = req.cookies.token;
+    if(token){
+        clearTokenCookie(res);
+    }
     res.render("auth/Login");
 };
 
 exports.showRegisterPage = (req, res) => {
+    if(req.cookies.token)
+        clearTokenCookie(res);
     res.render("auth/Register");
 };
 
@@ -30,7 +41,19 @@ exports.registerUser = async (req, res) => {
             role 
         });
 
-        return res.redirect("/auth/login");
+        const token = jwt.sign(
+            { userId: user._id, username: user.username, role: user.role },
+            process.env.JWT_SECRET,
+            { expiresIn: jwt_token_Expire }
+        );
+
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            maxAge: res_cookie_Age
+        });
+
+        return res.redirect("/archie-game-store-all");
 
     } catch (err) {
         console.error("REGISTRATION ERROR:", err);
@@ -63,15 +86,16 @@ exports.loginUser = async (req, res) => {
         const token = jwt.sign(
             { userId: user._id, username: user.username, role: user.role },
             process.env.JWT_SECRET,
-            { expiresIn: "1h" }
+            { expiresIn: jwt_token_Expire }
         );
 
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            maxAge: 3600000
+            maxAge: res_cookie_Age
         });
 
+        //FOR NOW JUST FOR SHOWCASE IN MEET
         if (user.role === 'publisher') {
             return res.redirect("/auth/publisher/home");
         }
@@ -87,6 +111,6 @@ exports.loginUser = async (req, res) => {
 };
 
 exports.logoutUser = (req, res) => {
-    res.clearCookie("token");
-    res.redirect("/auth/login");
+    clearTokenCookie(res);
+    res.redirect("/archie-game-store-all");
 };
