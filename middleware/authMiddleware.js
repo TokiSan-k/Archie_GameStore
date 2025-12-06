@@ -11,6 +11,10 @@ exports.isAuth = (req, res, next) => {
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         req.user = decoded;
+
+        res.locals.username = decoded.username;
+        res.locals.role = decoded.role;
+        res.locals.isLoggedIn = true;
         next();
     } catch (err) {
         console.error("JWT Verification Error:", err.message);

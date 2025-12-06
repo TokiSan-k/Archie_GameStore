@@ -19,24 +19,36 @@
                     
                     {{!-- IF USER IS LOGGED IN: Show Name & Logout --}}
                     {{#if username}}
-                        <div class="user-box">
-                            <a href="/publisher/home" class="user-info" title="Publisher Home">
-                            <i class="fa-solid fa-user user-icon"></i>
-                            <span class="user-name">{{username}}</span></a>
+    <div class="user-box">
 
-                            <a href="/auth/logout" class="logout-btn" title="Logout">
-                                <i class="fa-solid fa-right-from-bracket"></i>
-                            </a>
-                        </div>
+        {{!-- Redirect username click based on user role --}}
+        {{#if (eq role "publisher")}}
+            <a href="/publisher/home" class="user-info" title="Publisher Home">
+                <i class="fa-solid fa-user user-icon"></i>
+                <span class="user-name">{{username}}</span>
+            </a>
+        {{else}}
+            <a href="/user/home" class="user-info" title="User Dashboard">
+                <i class="fa-solid fa-user user-icon"></i>
+                <span class="user-name">{{username}}</span>
+            </a>
+        {{/if}}
 
-                    {{!-- ELSE: Show Login Link --}}
-                    {{else}}
-                        <li>
-                            <a href="/auth/login" class="nav-link">
-                                Login<span class="link-underline"></span>
-                            </a>
-                        </li>
-                    {{/if}}
+        {{!-- Logout button --}}
+        <a href="/auth/logout" class="logout-btn" title="Logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </a>
+
+    </div>
+
+{{!-- Not logged in: show Login --}}
+{{else}}
+    <li>
+        <a href="/auth/login" class="nav-link">
+            Login<span class="link-underline"></span>
+        </a>
+    </li>
+{{/if}}
 
                 </ul>
 
