@@ -456,3 +456,63 @@ body.light-mode .btn-read-more {
     color: var(--text-color);
     opacity: 0.7;
 }
+
+/* User Profile Box - Pill Shape */
+.user-box {
+    display: flex;
+    align-items: center;
+    gap: 15px; /* Space between icon, name, and logout */
+    background: rgba(212, 160, 23, 0.1); /* Subtle Gold Background */
+    padding: 8px 20px;
+    border-radius: 30px;
+    border: 1px solid rgba(212, 160, 23, 0.2);
+    margin-left: 20px;
+    transition: all 0.3s ease;
+}
+
+.user-box:hover {
+    background: rgba(212, 160, 23, 0.15);
+    border-color: rgba(212, 160, 23, 0.4);
+}
+
+.user-name {
+    font-weight: 600;
+    color: var(--primary-color);
+    font-size: 1em;
+    letter-spacing: 0.5px;
+}
+
+.user-icon {
+    color: var(--text-color);
+    font-size: 1.1em;
+    opacity: 0.8;
+}
+
+/* Logout Button - Circular & distinct */
+.logout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    color: #ff4d4d; /* Red for logout */
+    border: 1px solid rgba(255, 77, 77, 0.3);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy transition */
+    margin-left: 10px; /* Extra space from name */
+}
+
+.logout-btn:hover {
+    background-color: #ff4d4d;
+    color: #fff;
+    transform: rotate(90deg) scale(1.1); /* Rotate and slight grow */
+    box-shadow: 0 0 15px rgba(255, 77, 77, 0.4);
+    border-color: #ff4d4d;
+}
+
+/* Ensure Toggle Switch has space */
+.toggle-switch {
+    margin-left: 25px;
+}
