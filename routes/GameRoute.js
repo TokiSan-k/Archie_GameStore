@@ -27,5 +27,7 @@ router.post(
 router.get("/publisher/manage-games/:app_id/edit", isAuth, isPublisher, controller.showEditGamePage);
 router.post("/publisher/manage-games/:app_id/edit", isAuth, isPublisher, controller.editPublisherGame);
 
+router.get("/publisher/stats", isAuth, isPublisher, controller.showPublisherStatsPage);
+
 // 
 module.exports = router;

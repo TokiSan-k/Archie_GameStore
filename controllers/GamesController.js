@@ -77,6 +77,7 @@ exports.addNewGame = async (req, res) => {
             price,
             short_description,
             detailed_description,
+            about_the_game, // <--- ADDED HERE
             header_image,
             screenshots,
             movies,
@@ -85,7 +86,7 @@ exports.addNewGame = async (req, res) => {
             developers
         } = req.body;
 
-        const publisherUsername = req.user.username;   // secure source
+        const publisherUsername = req.user.username;
 
         const parsedScreenshots = screenshots ? screenshots.split(",").map(s => s.trim()) : [];
         const parsedMovies = movies ? movies.split(",").map(m => m.trim()) : [];
@@ -101,6 +102,7 @@ exports.addNewGame = async (req, res) => {
             price,
             short_description,
             detailed_description,
+            about_the_game, // <--- ADDED HERE
             header_image,
 
             screenshots: parsedScreenshots,
@@ -109,8 +111,8 @@ exports.addNewGame = async (req, res) => {
             categories: parsedCategories,
             developers: parsedDevelopers,
 
-            publishers: [publisherUsername],         // enforced publisher
-            publisher_username: publisherUsername    // optional extra field
+            publishers: [publisherUsername],
+            publisher_username: publisherUsername
         });
 
         await newGame.save();
@@ -215,6 +217,8 @@ exports.editPublisherGame = async (req, res) => {
         const { app_id } = req.params;
         const publisherUsername = req.user.username;
 
+        console.log(`[UPDATE] User: ${publisherUsername} | AppID: ${app_id}`);
+
         const {
             name,
             release_date,
@@ -222,6 +226,7 @@ exports.editPublisherGame = async (req, res) => {
             price,
             short_description,
             detailed_description,
+            about_the_game, // <--- ADDED HERE
             header_image,
             screenshots,
             movies,
@@ -230,17 +235,21 @@ exports.editPublisherGame = async (req, res) => {
             developers
         } = req.body;
 
-        const parsedScreenshots = screenshots ? screenshots.split(",").map(s => s.trim()) : [];
-        const parsedMovies = movies ? movies.split(",").map(m => m.trim()) : [];
-        const parsedGenres = genres ? genres.split(",").map(g => g.trim()) : [];
-        const parsedCategories = categories ? categories.split(",").map(c => c.trim()) : [];
-        const parsedDevelopers = developers ? developers.split(",").map(d => d.trim()) : [];
+        // Parse lists (handle empty strings safely)
+        const parsedScreenshots = screenshots ? screenshots.split(",").map(s => s.trim()).filter(s => s) : [];
+        const parsedMovies = movies ? movies.split(",").map(m => m.trim()).filter(m => m) : [];
+        const parsedGenres = genres ? genres.split(",").map(g => g.trim()).filter(g => g) : [];
+        const parsedCategories = categories ? categories.split(",").map(c => c.trim()).filter(c => c) : [];
+        const parsedDevelopers = developers ? developers.split(",").map(d => d.trim()).filter(d => d) : [];
+
+        // Try to find the game first to ensure it exists and matches the publisher
+        const query = {
+            $or: [{ app_id: parseInt(app_id) }, { app_id: app_id.toString() }],
+            publishers: publisherUsername
+        };
 
         const result = await Game.updateOne(
-            {
-                app_id: parseInt(app_id),
-                publishers: publisherUsername
-            },
+            query,
             {
                 $set: {
                     name,
@@ -249,6 +258,7 @@ exports.editPublisherGame = async (req, res) => {
                     price,
                     short_description,
                     detailed_description,
+                    about_the_game,
                     header_image,
                     screenshots: parsedScreenshots,
                     movies: parsedMovies,
@@ -259,9 +269,13 @@ exports.editPublisherGame = async (req, res) => {
             }
         );
 
-        if (!result.matchedCount) {
+        console.log("[UPDATE RESULT]", result);
+
+        if (result.matchedCount === 0) {
+            console.warn("[UPDATE FAIL] Game not found or permission denied.");
             return res.render("publisher/updateGame", {
-                error: "Game not found or you do not have permission to edit it."
+                error: "Game not found or you do not have permission to edit it.",
+                game: req.body
             });
         }
 
@@ -270,7 +284,81 @@ exports.editPublisherGame = async (req, res) => {
     } catch (error) {
         console.error("Error updating game:", error);
         return res.render("publisher/updateGame", {
-            error: "Failed to update game."
+            error: "Failed to update game due to server error.",
+            game: req.body
         });
+    }
+};
+
+exports.showPublisherStatsPage = async (req, res) => {
+    try {
+        const publisher = req.user.username;
+        const games = await Game.find({ publishers: publisher });
+
+        // 1. Summary numbers
+        const totalGames = games.length;
+        const revenue = games.reduce((sum, g) => sum + (g.price || 0), 0);
+        const avgPrice = totalGames > 0 ? (revenue / totalGames).toFixed(2) : 0;
+
+        // 2. Pie chart: Genre distribution
+        const genreCount = {};
+        games.forEach(g => {
+            (g.genres || []).forEach(genre => {
+                genreCount[genre] = (genreCount[genre] || 0) + 1;
+            });
+        });
+        // FIX: Convert object to arrays
+        const genreLabels = Object.keys(genreCount);
+        const genreValues = Object.values(genreCount);
+
+        // 3. Line chart: Release year trend
+        const yearCount = {};
+        games.forEach(g => {
+            if (!g.release_date) return;
+            // Assuming format "MMM DD, YYYY" or similar where year is last 4 chars
+            const year = g.release_date.slice(-4); 
+            if (!isNaN(year)) {
+                yearCount[year] = (yearCount[year] || 0) + 1;
+            }
+        });
+        // FIX: Sort years so the line chart goes from old -> new
+        const sortedYears = Object.keys(yearCount).sort();
+        const yearLabels = sortedYears;
+        const yearValues = sortedYears.map(year => yearCount[year]);
+
+        // 4. Bar chart: Price distribution
+        // Buckets: $0-5, $5-10, $10-20, $20+
+        const priceDist = [0, 0, 0, 0]; 
+        games.forEach(g => {
+            const p = g.price || 0;
+            if (p <= 5) priceDist[0]++;
+            else if (p <= 10) priceDist[1]++;
+            else if (p <= 20) priceDist[2]++;
+            else priceDist[3]++;
+        });
+        
+        const priceLabels = ["$0 - $5", "$5 - $10", "$10 - $20", "$20+"];
+        const priceValues = priceDist;
+
+        // Render
+        res.render("publisher/stats", {
+            revenue: revenue.toFixed(2), // Format revenue nicely
+            totalGames,
+            avgPrice,
+
+            // Pass the arrays we just created
+            genreLabels: JSON.stringify(genreLabels),
+            genreValues: JSON.stringify(genreValues),
+
+            yearLabels: JSON.stringify(yearLabels),
+            yearValues: JSON.stringify(yearValues),
+
+            priceLabels: JSON.stringify(priceLabels),
+            priceValues: JSON.stringify(priceValues)
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.render("publisher/stats", { error: "Failed to load stats." });
     }
 };

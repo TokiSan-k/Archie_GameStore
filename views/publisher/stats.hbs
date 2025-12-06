@@ -1,0 +1,106 @@
+<link rel="stylesheet" href="/css/stats.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{> publisherNav}}
+<section class="stats-container">
+
+    <!-- Revenue Section -->
+    <div class="stats-card large">
+        <h3>Estimated Revenue</h3>
+        <p class="stats-value">${{revenue}}</p>
+        <span class="stats-note">Across {{totalGames}} published games</span>
+    </div>
+
+    <!-- Number Stats -->
+    <div class="stats-grid-small">
+        <div class="stats-card small">
+            <h4>Total Games</h4>
+            <p class="stats-num">{{totalGames}}</p>
+        </div>
+
+        <div class="stats-card small">
+            <h4>Average Price</h4>
+            <p class="stats-num">${{avgPrice}}</p>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-section">
+
+        <!-- Pie Chart -->
+        <div class="chart-box">
+            <h4>Genre Distribution</h4>
+            <canvas id="genreChart"></canvas>
+        </div>
+
+        <!-- Line Chart -->
+        <div class="chart-box">
+            <h4>Games Released per Year</h4>
+            <canvas id="yearChart"></canvas>
+        </div>
+
+        <!-- Bar Chart -->
+        <div class="chart-box">
+            <h4>Price Range Distribution</h4>
+            <canvas id="priceChart"></canvas>
+        </div>
+
+    </div>
+
+</section>
+
+<script>
+/* 
+  Using triple-stash (three braces) so Handlebars outputs actual JSON,
+  not escaped HTML strings. This avoids the "json helper" error.
+*/
+
+const genreLabels = {{{genreLabels}}};
+const genreValues = {{{genreValues}}};
+
+const yearLabels = {{{yearLabels}}};
+const yearValues = {{{yearValues}}};
+
+const priceLabels = {{{priceLabels}}};
+const priceValues = {{{priceValues}}};
+
+// PIE CHART
+new Chart(document.getElementById("genreChart"), {
+    type: "pie",
+    data: {
+        labels: genreLabels,
+        datasets: [{
+            data: genreValues,
+            backgroundColor: ["#d4a017","#ffcc66","#b88d14","#ffb84d","#ffe199"]
+        }]
+    }
+});
+
+// LINE CHART
+new Chart(document.getElementById("yearChart"), {
+    type: "line",
+    data: {
+        labels: yearLabels,
+        datasets: [{
+            label: "Games Released",
+            data: yearValues,
+            borderColor: "#d4a017",
+            borderWidth: 2,
+            fill: false,
+            tension: 0.25
+        }]
+    }
+});
+
+// BAR CHART
+new Chart(document.getElementById("priceChart"), {
+    type: "bar",
+    data: {
+        labels: priceLabels,
+        datasets: [{
+            label: "Price Range",
+            data: priceValues,
+            backgroundColor: "#d4a017"
+        }]
+    }
+});
+</script>
