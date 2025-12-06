@@ -14,7 +14,7 @@ const exphbs = require("express-handlebars");
 // Database connection
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("Server Connected to Archie GameStore online database"))
-  .catch((err) => console.error("Airbnb DB connection error:", err));
+  .catch((err) => console.error("Archie DB connection error:", err));
 
 // Set up Handlebars view engine
 app.engine(

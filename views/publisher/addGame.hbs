@@ -1,0 +1,172 @@
+<link rel="stylesheet" href="/css/addGame.css">
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+{{> publisherNav}}
+
+{{#if success}}
+<div class="popup success-popup" id="successPopup">
+    <p>Game added successfully!</p>
+</div>
+<script>
+    setTimeout(() => {
+        document.getElementById("successPopup").style.opacity = "0";
+        setTimeout(() => {
+            document.getElementById("successPopup").remove();
+        }, 400);
+    }, 1800);
+</script>
+{{/if}}
+<main class="add-game-wrapper">
+    <div class="add-game-card">
+
+        <h2 class="form-title">Add New Game</h2>
+        <div class="progress-bar"></div>
+
+        <form action="/publisher/add-game" method="POST" class="game-form">
+
+            <!-- BASIC INFO -->
+            <div class="section">
+                <h3 class="section-header">Basic Information</h3>
+
+                <div class="input-group icon-input">
+                    <label>App ID</label>
+                    <i class="fa-solid fa-hashtag input-icon"></i>
+                    <input type="number" name="app_id" required>
+                </div>
+
+                <div class="input-group icon-input">
+                    <label>Game Name</label>
+                    <i class="fa-solid fa-gamepad input-icon"></i>
+                    <input type="text" name="name" id="previewNameInput" required>
+                </div>
+
+                <div class="input-group icon-input">
+                    <label>Release Date</label>
+                    <i class="fa-solid fa-calendar input-icon"></i>
+                    <input type="text" name="release_date" placeholder="Feb 11, 2020">
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group icon-input">
+                        <label>Required Age</label>
+                        <i class="fa-solid fa-user-shield input-icon"></i>
+                        <input type="number" name="required_age" value="0">
+                    </div>
+
+                    <div class="input-group icon-input">
+                        <label>Price ($)</label>
+                        <i class="fa-solid fa-tag input-icon"></i>
+                        <input type="number" name="price" step="0.01" id="previewPriceInput" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESCRIPTIONS -->
+            <div class="section">
+                <h3 class="section-header">Descriptions</h3>
+
+                <div class="input-group">
+                    <label>Short Description</label>
+                    <textarea name="short_description" rows="2"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Detailed Description</label>
+                    <textarea name="detailed_description" rows="5"></textarea>
+                </div>
+            </div>
+
+            <!-- MEDIA -->
+            <div class="section">
+                <h3 class="section-header">Media</h3>
+
+                <div class="input-group icon-input">
+                    <label>Header Image URL</label>
+                    <i class="fa-solid fa-image input-icon"></i>
+                    <input type="text" name="header_image" id="previewImageInput">
+                </div>
+
+                <div class="input-group">
+                    <label>Screenshots (comma-separated URLs)</label>
+                    <textarea name="screenshots" rows="3"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Movies (comma-separated URLs)</label>
+                    <textarea name="movies" rows="2"></textarea>
+                </div>
+            </div>
+
+            <!-- META -->
+            <div class="section">
+                <h3 class="section-header">Categories</h3>
+
+                <div class="input-group icon-input">
+                    <label>Genres</label>
+                    <i class="fa-solid fa-layer-group input-icon"></i>
+                    <input type="text" name="genres" placeholder="Action, RPG, Adventure">
+                </div>
+
+                <div class="input-group icon-input">
+                    <label>Categories</label>
+                    <i class="fa-solid fa-list input-icon"></i>
+                    <input type="text" name="categories" placeholder="Single-player, Multiplayer">
+                </div>
+            </div>
+
+            <!-- DEVELOPER/PUBLISHER -->
+            <div class="section">
+                <h3 class="section-header">Developer / Publisher</h3>
+
+                <div class="input-group icon-input">
+                    <label>Developers</label>
+                    <i class="fa-solid fa-code input-icon"></i>
+                    <input type="text" name="developers" placeholder="Valve, Rockstar Games">
+                </div>
+
+                <div class="input-group icon-input">
+    <label>Publisher Username</label>
+    <i class="fa-solid fa-user input-icon"></i>
+
+    <input 
+        type="text" 
+        name="publisher_username" 
+        value="{{user.username}}" 
+        readonly 
+        class="readonly-field"
+    >
+</div>
+
+                <div class="input-group icon-input">
+                    <label>Publishers</label>
+                    <i class="fa-solid fa-building input-icon"></i>
+                    <input type="text" name="publishers" placeholder="Ubisoft, EA">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Game</button>
+
+        </form>
+    </div>
+
+    <!-- LIVE PREVIEW -->
+    <div class="preview-card">
+        <img id="previewImage" src="/images/default-placeholder.jpg">
+        <h3 id="previewName">Game Name</h3>
+        <p id="previewPrice">$0.00</p>
+    </div>
+
+</main>
+
+<script>
+document.getElementById("previewImageInput").addEventListener("input", (e) => {
+    document.getElementById("previewImage").src = e.target.value || "/images/default-placeholder.jpg";
+});
+
+document.getElementById("previewNameInput").addEventListener("input", (e) => {
+    document.getElementById("previewName").innerText = e.target.value || "Game Name";
+});
+
+document.getElementById("previewPriceInput").addEventListener("input", (e) => {
+    document.getElementById("previewPrice").innerText = e.target.value ? "$" + e.target.value : "$0.00";
+});
+</script>

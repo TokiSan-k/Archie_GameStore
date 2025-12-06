@@ -19,4 +19,8 @@ router.get("/publisher/home", isAuth, isPublisher, (req, res) => {
     });
 });
 
+router.get("/register-publisher", auth.showPublisherRegisterPage);
+router.post("/register-publisher", auth.registerPublisher);
+
+
 module.exports = router;

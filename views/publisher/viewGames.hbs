@@ -1,0 +1,123 @@
+{{!-- views/publisher/viewGames.hbs --}}
+<link rel="stylesheet" href="/css/manageGames.css">
+{{> publisherNav}}
+
+<section class="manage-games-container">
+
+    <div class="manage-header">
+        <h2>Manage Your Games</h2><br>
+        <p>View all games published under your account.</p>
+
+        <a href="/publisher/add-game" class="manage-add-btn">
+            + Add New Game
+        </a>
+    </div>
+
+    {{#if error}}
+        <p class="manage-error">{{error}}</p>
+    {{/if}}
+
+    {{#if games.length}}
+        <div class="game-list">
+
+            {{#each games}}
+                <article class="game-row">
+
+                    <div class="game-main">
+                        <div class="game-thumb">
+                            <img src="{{header_image}}" alt="{{name}}"
+                                 onerror="this.src='/images/default-placeholder.jpg'">
+                        </div>
+
+                        <div class="game-info">
+                            <h3 class="game-title">{{name}}</h3>
+
+                            <p class="game-meta">
+                                App ID: <span>#{{app_id}}</span>
+                            </p>
+
+                            <p class="game-meta">
+                                Release Date:
+                                <span>{{release_date}}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="game-side">
+                        <p class="game-price">
+                            {{#if price}}${{price}}{{else}}Free{{/if}}
+                        </p>
+
+                        {{!-- Optional future actions --}}
+                        <div class="game-actions">
+                            {{!-- You can wire these later --}}
+                            <a href="/archie-game?id={{app_id}}" class="game-btn game-btn-view">
+                                View
+                            </a>
+                            <a href="/publisher/manage-games/{{app_id}}/edit" class="game-btn game-btn-edit">
+                                Edit
+                            </a>
+                            <form 
+                                    action="/publisher/manage-games/delete" 
+                                    method="POST" 
+                                    class="delete-form"
+                                    onsubmit="return confirmDelete(event)">
+                                <input type="hidden" name="app_id" value="{{app_id}}">
+                                <button 
+    type="button" 
+    class="game-btn game-btn-delete" 
+    onclick="openDeleteModal('{{app_id}}')"
+>
+    Delete
+</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </article>
+            {{/each}}
+
+        </div>
+    {{else}}
+        <div class="manage-empty">
+            <p>You have not published any games yet.</p>
+            <a href="/publisher/add-game" class="manage-add-btn">
+                Add your first game
+            </a>
+        </div>
+    {{/if}}
+
+    <!-- CUSTOM DELETE MODAL -->
+<div id="deleteModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3>Delete Game?</h3>
+        <p>Are you sure you want to permanently delete this game?</p>
+
+        <form id="deleteForm" action="/publisher/manage-games/delete" method="POST">
+            <input type="hidden" name="app_id" id="deleteAppId">
+            
+            <div class="modal-actions">
+                <button type="button" class="modal-btn cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button type="submit" class="modal-btn delete">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</section>
+
+<script>
+function openDeleteModal(appId) {
+    document.getElementById("deleteAppId").value = appId;
+    document.getElementById("deleteModal").classList.add("show");
+}
+
+function closeDeleteModal() {
+    document.getElementById("deleteModal").classList.remove("show");
+}
+
+function confirmDelete(event) {
+    event.preventDefault();
+    openDeleteModal();
+}
+</script>

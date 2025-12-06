@@ -1,0 +1,149 @@
+<link rel="stylesheet" href="/css/addGame.css">
+{{> publisherNav}}
+
+<main class="add-game-wrapper">
+
+
+    <div class="add-game-card">
+        <h2 class="form-title">Update Game</h2>
+
+        {{#if error}}
+            <div class="popup error-popup">{{error}}</div>
+        {{/if}}
+        {{#if success}}
+            <div class="popup success-popup">Game updated successfully</div>
+        {{/if}}
+
+        <form action="/publisher/manage-games/{{game.app_id}}/edit" method="POST" class="game-form">
+
+            <!-- BASIC INFO -->
+            <div class="section">
+                <h3 class="section-header">Basic Information</h3>
+
+                <div class="input-group icon-input">
+                    <label>App ID</label>
+                    <i class="fa-solid fa-hashtag input-icon"></i>
+                    <input type="number" name="app_id" value="{{game.app_id}}" readonly class="readonly-field">
+                </div>
+
+                <div class="input-group icon-input">
+                    <label>Game Name</label>
+                    <i class="fa-solid fa-gamepad input-icon"></i>
+                    <input type="text" name="name" value="{{game.name}}" required>
+                </div>
+
+                <div class="input-group icon-input">
+                    <label>Release Date</label>
+                    <i class="fa-solid fa-calendar input-icon"></i>
+                    <input type="text" name="release_date" value="{{game.release_date}}">
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group icon-input">
+                        <label>Required Age</label>
+                        <i class="fa-solid fa-user-shield input-icon"></i>
+                        <input type="number" name="required_age" value="{{game.required_age}}">
+                    </div>
+
+                    <div class="input-group icon-input">
+                        <label>Price ($)</label>
+                        <i class="fa-solid fa-tag input-icon"></i>
+                        <input type="number" name="price" step="0.01" value="{{game.price}}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESCRIPTIONS -->
+            <div class="section">
+                <h3 class="section-header">Descriptions</h3>
+
+                <div class="input-group">
+                    <label>Short Description</label>
+                    <textarea name="short_description" rows="2">{{game.short_description}}</textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Detailed Description</label>
+                    <textarea name="detailed_description" rows="5">{{game.detailed_description}}</textarea>
+                </div>
+            </div>
+
+            <!-- MEDIA -->
+            <div class="section">
+                <h3 class="section-header">Media</h3>
+
+                <div class="input-group icon-input">
+                    <label>Header Image URL</label>
+                    <i class="fa-solid fa-image input-icon"></i>
+                    <input type="text" name="header_image" id="previewImageInput" 
+                           value="{{game.header_image}}">
+                </div>
+
+                <div class="input-group">
+                    <label>Screenshots (comma-separated URLs)</label>
+                    <textarea name="screenshots" rows="3">{{#each game.screenshots}}{{this}}, {{/each}}</textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Movies (comma-separated URLs)</label>
+                    <textarea name="movies" rows="2">{{#each game.movies}}{{this}}, {{/each}}</textarea>
+                </div>
+            </div>
+
+            <!-- META -->
+            <div class="section">
+                <h3 class="section-header">Metadata</h3>
+
+                <div class="input-group icon-input">
+                    <label>Genres</label>
+                    <i class="fa-solid fa-layer-group input-icon"></i>
+                    <input type="text" name="genres" value="{{#each game.genres}}{{this}}, {{/each}}">
+                </div>
+
+                <div class="input-group icon-input">
+                    <label>Categories</label>
+                    <i class="fa-solid fa-list input-icon"></i>
+                    <input type="text" name="categories" value="{{#each game.categories}}{{this}}, {{/each}}">
+                </div>
+            </div>
+
+            <!-- DEV / PUB -->
+            <div class="section">
+                <h3 class="section-header">Developer / Publisher</h3>
+
+                <div class="input-group icon-input">
+                    <label>Developers</label>
+                    <i class="fa-solid fa-code input-icon"></i>
+                    <input type="text" name="developers" 
+                           value="{{#each game.developers}}{{this}}, {{/each}}">
+                </div>
+
+                <div class="input-group icon-input">
+                    <label>Publishers (Read Only)</label>
+                    <i class="fa-solid fa-building input-icon"></i>
+                    <input type="text" name="publishers" 
+                           value="{{#each game.publishers}}{{this}}, {{/each}}"
+                           readonly 
+                           class="readonly-field">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Update Game</button>
+
+        </form>
+    </div>
+
+    <!-- LIVE PREVIEW -->
+    <div class="preview-card">
+        <img id="previewImage" src="{{game.header_image}}">
+        <h3 id="previewName">{{game.name}}</h3>
+        <p id="previewPrice">${{game.price}}</p>
+    </div>
+
+</main>
+
+<script>
+document.getElementById("previewImageInput").addEventListener("input", (e) => {
+    document.getElementById("previewImage").src = e.target.value || "/images/default-placeholder.jpg";
+});
+</script>
