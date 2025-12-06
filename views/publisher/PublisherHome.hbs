@@ -1,19 +1,31 @@
 {{! views/publisher/PublisherHome.hbs }}
-<link rel="stylesheet" href="/css/login.css">
+<link rel="stylesheet" href="/css/publisherDashboard.css">
 
-<section class="dashboard">
-    <h2>Welcome, {{username}}</h2>
+{{> publisherNav}}
 
-    <div class="dashboard-card">
-        <p>Your role: <strong>{{role}}</strong></p>
 
-        <ul class="dashboard-actions">
-            <li><a href="/publisher/add-game">Add New Game</a></li>
-            <li><a href="/publisher/manage-games">Manage Your Games</a></li>
-            <li><a href="/publisher/stats">View Stats</a></li>
+<section class="publisher-dashboard">
 
-            <!-- FIXED: logout route -->
-            <li><a href="/auth/logout">Logout</a></li>
-        </ul>
-    </div>
+        <div>
+            <h1>Welcome, {{username}}</h1>
+        </div>
+
+    {{#if error}}
+        <p class="dash-error">{{error}}</p>
+    {{/if}}
+
+    <!-- ONLY CHART SECTION -->
+    <section class="dash-section">
+        <h2 class="section-title">Your Game Analytics</h2>
+        <p class="section-desc">Powered by MongoDB Atlas Charts</p>
+
+      <div class="publisher-chart-wrapper">
+       <iframe style="background: #FFFFFF;border: none;border-radius: 2px;box-shadow: 0 2px 10px 0 rgba(70, 76, 79, .2);" width="640" height="480" src="https://charts.mongodb.com/charts-archie-gamestore-cfzrqck/embed/charts?id=2ae4539c-c65a-45a6-b154-ec59308ca7e2&maxDataAge=14400&theme=light&autoRefresh=true"></iframe>
+</div>
+
+        <div class="chart-container">
+            <iframe style="background: #FFFFFF;border: none;border-radius: 2px;box-shadow: 0 2px 10px 0 rgba(70, 76, 79, .2);" width="640" height="480" src="https://charts.mongodb.com/charts-archie-gamestore-cfzrqck/embed/charts?id=d55d5ba2-6725-4bea-9259-396178e28c02&maxDataAge=14400&theme=light&autoRefresh=true"></iframe>
+        </div>
+    </section>
+
 </section>
