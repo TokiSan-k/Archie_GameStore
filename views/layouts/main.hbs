@@ -11,7 +11,18 @@
     <header>
         <nav>
             <div class="logo">
-                <img src="/images/icon.png" alt="Archie GameStore" class="logo-img">
+              <a class="logo-img" href="/archie-game-store-all">
+  <img src="/images/icon.png" alt="Archie GameStore" class="logo-img">
+</a>
+            </div>
+
+            <div class="nav-center">
+                <form action="/archie-game-store-all" method="GET" class="nav-search-form">
+                    <input type="text" name="search" placeholder="Search games..." value="{{query.search}}" class="nav-search-input">
+                    <button type="submit" class="nav-search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
             </div>
 
             <div class="nav-right">

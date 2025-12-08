@@ -12,7 +12,7 @@ function escapeRegex(text) {
 }
 
 function buildQuery(filters = {}) {
-    const { search, minPrice, maxPrice, genre, rating } = filters;
+    const { search, minPrice, maxPrice, genre, windows, mac, linux, categories } = filters;
 
     const query = {
         name: { $exists: true, $ne: "" }
@@ -33,8 +33,22 @@ function buildQuery(filters = {}) {
         query.genres = { $in: [genre.trim()] };
     }
 
-    if (rating) {
-        query.metacritic_score = { $gte: parseInt(rating) };
+    // OS Filters - OR logic (match any selected OS)
+    const osFilters = [];
+    if (windows === 'true') osFilters.push({ windows: true });
+    if (mac === 'true') osFilters.push({ mac: true });
+    if (linux === 'true') osFilters.push({ linux: true });
+
+    if (osFilters.length > 0) {
+        query.$or = osFilters;
+    }
+
+    // Category Filters - OR logic (match any selected category)
+    if (categories) {
+        const categoryArray = Array.isArray(categories) ? categories : [categories];
+        if (categoryArray.length > 0) {
+            query.categories = { $in: categoryArray };
+        }
     }
 
     return query;
@@ -43,7 +57,7 @@ function buildQuery(filters = {}) {
 exports.getFilteredGames = async ({ page = 1, limit = 12, ...filters } = {}) => {
     const db = await ensureDbConnection();
     const collection = db.collection('games');
-    
+
     const skip = (page - 1) * limit;
     const query = buildQuery(filters);
 
@@ -63,13 +77,13 @@ exports.getAllGenres = async () => {
     try {
         const db = await ensureDbConnection();
         const collection = db.collection('games');
-        
+
         let allGenres = await collection.distinct('genres');
         allGenres = allGenres.filter(g => g && g.trim() !== "").sort();
         return allGenres;
     } catch (e) {
         console.error("Error fetching genres:", e);
-        return []; 
+        return [];
     }
 };
 
@@ -93,7 +107,7 @@ exports.addGame = async (gameData) => {
 exports.updateGame = async (app_id, updateData) => {
     const db = await ensureDbConnection();
     const collection = db.collection("games");
-    
+
     const result = await collection.updateOne(
         { app_id: app_id },
         { $set: updateData }

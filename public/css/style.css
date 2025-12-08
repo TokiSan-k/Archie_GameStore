@@ -57,12 +57,73 @@ nav {
     margin: 0 auto;
     height: 100%;
     padding: 0 10px 0 20px;
+    gap: 20px;
+}
+
+/* Nav Center - Search Bar */
+.nav-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: 500px;
+}
+
+.nav-search-form {
+    display: flex;
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+}
+
+.nav-search-input {
+    flex: 1;
+    padding: 10px 45px 10px 15px;
+    border-radius: 25px;
+    border: 1px solid rgba(212, 160, 23, 0.3);
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    outline: none;
+    transition: all 0.3s ease;
+    font-size: 0.95em;
+}
+
+.nav-search-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 10px rgba(212, 160, 23, 0.2);
+}
+
+.nav-search-input::placeholder {
+    color: rgba(212, 160, 23, 0.5);
+}
+
+body.light-mode .nav-search-input {
+    background-color: #f9f9f9;
+}
+
+.nav-search-btn {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--primary-color);
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 20px;
+}
+
+.nav-search-btn:hover {
+    background-color: rgba(212, 160, 23, 0.1);
+    transform: translateY(-50%) scale(1.1);
 }
 
 .logo {
     display: flex;
     align-items: center;
-    height: 100%;
+    height: 90%;
 }
 
 .logo-img {
@@ -225,12 +286,16 @@ footer {
     border-radius: 15px;
     margin-bottom: 40px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    justify-content: center;
-    align-items: center;
     transition: background-color 0.3s ease;
+}
+
+.filter-form {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 15px;
+    width: 100%;
+    justify-content: center;
+    align-items: flex-end;
 }
 
 body.light-mode .filter-section {
@@ -241,6 +306,7 @@ body.light-mode .filter-section {
     display: flex;
     flex-direction: column;
     gap: 5px;
+    min-width: 140px;
 }
 
 .filter-group label {
@@ -461,8 +527,10 @@ body.light-mode .btn-read-more {
 .user-box {
     display: flex;
     align-items: center;
-    gap: 15px; /* Space between icon, name, and logout */
-    background: rgba(212, 160, 23, 0.1); /* Subtle Gold Background */
+    gap: 15px;
+    /* Space between icon, name, and logout */
+    background: rgba(212, 160, 23, 0.1);
+    /* Subtle Gold Background */
     padding: 8px 20px;
     border-radius: 30px;
     border: 1px solid rgba(212, 160, 23, 0.2);
@@ -480,6 +548,7 @@ body.light-mode .btn-read-more {
     color: var(--primary-color);
     font-size: 1em;
     letter-spacing: 0.5px;
+    text-decoration: none;
 }
 
 .user-icon {
@@ -494,20 +563,24 @@ body.light-mode .btn-read-more {
     align-items: center;
     justify-content: center;
     background-color: transparent;
-    color: #ff4d4d; /* Red for logout */
+    color: #ff4d4d;
+    /* Red for logout */
     border: 1px solid rgba(255, 77, 77, 0.3);
     width: 34px;
     height: 34px;
     border-radius: 50%;
     text-decoration: none;
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy transition */
-    margin-left: 10px; /* Extra space from name */
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    /* Bouncy transition */
+    margin-left: 10px;
+    /* Extra space from name */
 }
 
 .logout-btn:hover {
     background-color: #ff4d4d;
     color: #fff;
-    transform: rotate(90deg) scale(1.1); /* Rotate and slight grow */
+    transform: rotate(90deg) scale(1.1);
+    /* Rotate and slight grow */
     box-shadow: 0 0 15px rgba(255, 77, 77, 0.4);
     border-color: #ff4d4d;
 }
@@ -515,4 +588,114 @@ body.light-mode .btn-read-more {
 /* Ensure Toggle Switch has space */
 .toggle-switch {
     margin-left: 25px;
+}
+
+/* Dropdown Filter Styles */
+.dropdown-filter {
+    position: relative;
+    min-width: 180px;
+}
+
+.dropdown-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(212, 160, 23, 0.3);
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+}
+
+.dropdown-toggle:hover {
+    border-color: var(--primary-color);
+}
+
+body.light-mode .dropdown-toggle {
+    background-color: #f9f9f9;
+}
+
+.dropdown-label {
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+
+.dropdown-toggle i {
+    font-size: 0.8em;
+    transition: transform 0.3s ease;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    background-color: var(--card-bg);
+    border: 1px solid rgba(212, 160, 23, 0.3);
+    border-radius: 5px;
+    padding: 8px;
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 100;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    max-height: 200px;
+    overflow-y: auto;
+    pointer-events: auto;
+}
+
+body.light-mode .dropdown-menu {
+    background-color: #f9f9f9;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.dropdown-menu.show {
+    display: flex;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+}
+
+.checkbox-item:hover {
+    background-color: rgba(212, 160, 23, 0.1);
+}
+
+.checkbox-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+}
+
+.checkbox-item span {
+    font-size: 0.9em;
+    color: var(--text-color);
+    user-select: none;
+}
+
+body.light-mode .checkbox-item span {
+    color: #333;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1400px) {
+    .filter-form {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-center {
+        display: none;
+    }
 }
