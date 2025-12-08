@@ -98,6 +98,12 @@ app.use("/api/archie-game", apiGameRoutes);
 const apiLoginRoutes = require("./routes/AuthRoutes.js");
 app.use("/auth", apiLoginRoutes);
 
+const wishlistRoutes = require("./routes/WishlistRoute.js");
+app.use("/wishlist", wishlistRoutes);
+
+const cartRoutes = require("./routes/CartRoute.js");
+app.use("/cart", cartRoutes);
+
 // Start server
 app.listen(serverConfig.port, () => {
   console.log(`http://localhost:${serverConfig.port}/archie-game-store-all`);

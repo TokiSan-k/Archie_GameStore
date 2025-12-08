@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const authDb = require("../dao/authDb");
-const User = require("../models/users");   // ADDED (required)
+const User = require("../models/users");
 const { clearTokenCookie } = require("../util/util.js");
 
 const jwt_token_Expire = "2h";
@@ -23,9 +23,10 @@ exports.showRegisterPage = (req, res) => {
 };
 
 exports.registerUser = async (req, res) => {
-    const { username, password, role } = req.body;
+    const { name, username, email, password, role } = req.body;
 
     try {
+        // Check if username already exists
         const existing = await authDb.findUserByUsername(username);
         if (existing) {
             return res.render("auth/Register", {
@@ -33,16 +34,25 @@ exports.registerUser = async (req, res) => {
             });
         }
 
+        // Check if email already exists
+        const existingEmail = await User.findOne({ email });
+        if (existingEmail) {
+            return res.render("auth/Register", {
+                error: "Email already exists"
+            });
+        }
+
         const passwordHash = await bcrypt.hash(password, 10);
 
-        // FIX: get returned created user
+        // Create new user with all required fields
         const newUser = await authDb.createNewUser({
+            name,
             username,
+            email,
             passwordHash,
-            role
+            role: role || 'user'
         });
 
-        // FIX: 'user' → 'newUser'
         const token = jwt.sign(
             { userId: newUser._id, username: newUser.username, role: newUser.role },
             process.env.JWT_SECRET,
@@ -97,7 +107,7 @@ exports.loginUser = async (req, res) => {
             maxAge: res_cookie_Age
         });
 
-        // FOR NOW JUST FOR SHOWCASE IN MEET
+        // Role-based redirect
         if (user.role === 'publisher') {
             return res.redirect("/publisher/home");
         }
@@ -133,10 +143,10 @@ exports.registerPublisher = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const newPublisher = new User({
-            publisher_name,
+            name: publisher_name,
             username,
             email,
-            passwordHash: hashedPassword,   // FIX: correct field name
+            passwordHash: hashedPassword,
             role: "publisher"
         });
 

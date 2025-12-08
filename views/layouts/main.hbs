@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Archie GameStore</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/custom-dialog.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -16,16 +17,34 @@
 </a>
             </div>
 
+            {{!-- Hide search bar for publishers --}}
+            {{#unless (eq role "publisher")}}
             <div class="nav-center">
                 <form action="/archie-game-store-all" method="GET" class="nav-search-form">
-                    <input type="text" name="search" placeholder="Search games..." value="{{query.search}}" class="nav-search-input">
+                    <input type="text" name="search" class="nav-search-input" 
+                           placeholder="Search games..." value="{{query.search}}">
                     <button type="submit" class="nav-search-btn">
                         <i class="fas fa-search"></i>
                     </button>
                 </form>
             </div>
+            {{/unless}}
 
             <div class="nav-right">
+                {{!-- Wishlist and Cart Links (visible only when logged in) --}}
+                {{#if username}}
+                <div class="nav-icons">
+                    <a href="/wishlist" class="nav-icon-link" title="My Wishlist">
+                        <i class="fas fa-heart"></i>
+                        <span class="icon-label">Wishlist</span>
+                    </a>
+                    <a href="/cart" class="nav-icon-link" title="My Cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="icon-label">Cart</span>
+                    </a>
+                </div>
+                {{/if}}
+
                 <ul class="nav-links">
                     
                     {{!-- IF USER IS LOGGED IN: Show Name & Logout --}}
@@ -84,6 +103,7 @@
         <p>&copy; 2025 Archie GameStore. All rights reserved.</p>
     </footer>
 
+    <script src="/js/custom-dialog.js"></script>
     <script src="/js/toggle.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const User = require("../models/users");
 
 async function ensureDbConnection() {
     if (mongoose.connection.readyState !== 1) {
@@ -13,12 +14,18 @@ exports.findUserByUsername = async (username) => {
     return user;
 };
 
-exports.createNewUser = async ({ username, passwordHash, role }) => {
-    const db = await ensureDbConnection();
-    const result = await db.collection("users").insertOne({
+exports.createNewUser = async ({ name, username, email, passwordHash, role }) => {
+    // Use Mongoose model instead of raw collection to ensure schema validation
+    const newUser = new User({
+        name,
         username,
-        passwordHash,
-        role
+        email,
+        passwordHash: passwordHash,
+        role: role || 'user',
+        wishlist: [],
+        cart: []
     });
-    return result;
+
+    await newUser.save();
+    return newUser;
 };
