@@ -1,0 +1,167 @@
+<link rel="stylesheet" href="/css/cart.css">
+
+<div class="cart-page">
+    <div class="cart-header">
+        <h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
+    </div>
+
+    {{#if error}}
+        <div class="error-message">{{error}}</div>
+    {{/if}}
+
+    {{#if cartItems.length}}
+        <div class="cart-content">
+            <div class="cart-items">
+                {{#each cartItems}}
+                <div class="cart-item" data-game-id="{{this.app_id}}" onclick="window.location.href='/archie-game?id={{this.app_id}}';" style="cursor: pointer;">
+                    <div class="item-image">
+                        <img src="{{this.header_image}}" alt="{{this.name}}" onerror="this.src='https://via.placeholder.com/200x100?text=No+Image'">
+                    </div>
+                    
+                    <div class="item-info">
+                        <h3 class="item-name">{{this.name}}</h3>
+                        {{#if this.genres}}
+                        <p class="item-genre"><i class="fas fa-gamepad"></i> {{this.genres}}</p>
+                        {{/if}}
+                    </div>
+
+                    <div class="item-price">
+                        {{#if (eq this.price 0)}}
+                            <span class="price">Free</span>
+                        {{else}}
+                            <span class="price">${{formatPrice this.price}}</span>
+                        {{/if}}
+                    </div>
+
+                    <div class="item-quantity" onclick="event.stopPropagation();">
+                        <button class="qty-btn" onclick="updateQuantity({{this.app_id}}, {{this.quantity}} - 1)">-</button>
+                        <input type="number" class="qty-input" value="{{this.quantity}}" min="1" 
+                               onchange="updateQuantity({{this.app_id}}, this.value)" readonly>
+                        <button class="qty-btn" onclick="updateQuantity({{this.app_id}}, {{this.quantity}} + 1)">+</button>
+                    </div>
+
+                    <div class="item-subtotal">
+                        <span class="subtotal">${{formatPrice this.subtotal}}</span>
+                    </div>
+
+                    <button class="btn-remove" onclick="event.stopPropagation(); removeFromCart({{this.app_id}})" title="Remove from cart">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                {{/each}}
+            </div>
+
+            <div class="cart-summary">
+                <h2>Order Summary</h2>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span class="summary-value">${{totalPrice}}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (0%):</span>
+                    <span class="summary-value">$0.00</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-row summary-total">
+                    <span>Total:</span>
+                    <span class="summary-value">${{totalPrice}}</span>
+                </div>
+                
+                <button class="btn-checkout">
+                    <i class="fas fa-credit-card"></i> Proceed to Checkout
+                </button>
+                
+                <button class="btn-continue" onclick="window.location.href='/archie-game-store-all'">
+                    <i class="fas fa-arrow-left"></i> Continue Shopping
+                </button>
+
+                <button class="btn-clear" onclick="clearCart()">
+                    <i class="fas fa-trash-alt"></i> Clear Cart
+                </button>
+            </div>
+        </div>
+    {{else}}
+        <div class="empty-cart">
+            <i class="fas fa-shopping-cart"></i>
+            <h2>Your cart is empty</h2>
+            <p>Add some games to your cart to get started!</p>
+            <a href="/archie-game-store-all" class="btn-browse">Browse Games</a>
+        </div>
+    {{/if}}
+</div>
+
+<script>
+async function updateQuantity(gameId, newQuantity) {
+    const qty = parseInt(newQuantity);
+    
+    if (qty < 1) {
+        return removeFromCart(gameId);
+    }
+
+    try {
+        const response = await fetch('/cart/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gameId, quantity: qty })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            window.location.reload();
+        } else {
+            console.error(data.message || 'Error updating quantity');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+async function removeFromCart(gameId) {
+    const confirmed = await confirmDelete('this game from your cart');
+    if (!confirmed) return;
+    
+    try {
+        const response = await fetch('/cart/remove', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gameId })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            window.location.reload();
+        } else {
+            console.error(data.message || 'Error removing from cart');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+async function clearCart() {
+    const confirmed = await confirmDialog(
+        'This will remove all items from your cart. This action cannot be undone.',
+        'Clear Entire Cart?'
+    );
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch('/cart/clear', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            window.location.reload();
+        } else {
+            console.error(data.message || 'Error clearing cart');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+</script>

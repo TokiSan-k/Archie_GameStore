@@ -25,6 +25,13 @@ app.engine(
     layoutsDir: path.join(__dirname, "views", "layouts"),
     helpers: {
       eq: (a, b) => a === b,
+      includes: (array, value) => {
+        if (!array) return false;
+        if (Array.isArray(array)) {
+          return array.includes(value);
+        }
+        return array === value;
+      },
       buildQueryString: (query, page) => {
         const params = new URLSearchParams();
         params.append('page', page);
@@ -34,7 +41,20 @@ app.engine(
         if (query.genre) params.append('genre', query.genre);
         if (query.minPrice) params.append('minPrice', query.minPrice);
         if (query.maxPrice) params.append('maxPrice', query.maxPrice);
-        if (query.rating) params.append('rating', query.rating);
+
+        // OS filters
+        if (query.windows) params.append('windows', query.windows);
+        if (query.mac) params.append('mac', query.mac);
+        if (query.linux) params.append('linux', query.linux);
+
+        // Category filters
+        if (query.categories) {
+          if (Array.isArray(query.categories)) {
+            query.categories.forEach(cat => params.append('categories', cat));
+          } else {
+            params.append('categories', query.categories);
+          }
+        }
 
         return params.toString();
       },
@@ -65,7 +85,13 @@ process.on("SIGINT", async () => {
 // Load routes
 const homeRoutes = require("./routes/HomeRoute.js");
 app.use("/archie-home", homeRoutes);
-app.get("/", (req, res) => {
+// Root route with role-based redirect
+app.get("/", attachUserDataToView, (req, res) => {
+  // Check if user is a publisher
+  if (res.locals.isLoggedIn && res.locals.role === 'publisher') {
+    return res.redirect("/publisher/home");
+  }
+  // Otherwise redirect to home
   res.redirect("/archie-home");
 });
 
@@ -77,6 +103,12 @@ app.use("/api/archie-game", apiGameRoutes);
 
 const apiLoginRoutes = require("./routes/AuthRoutes.js");
 app.use("/auth", apiLoginRoutes);
+
+const wishlistRoutes = require("./routes/WishlistRoute.js");
+app.use("/wishlist", wishlistRoutes);
+
+const cartRoutes = require("./routes/CartRoute.js");
+app.use("/cart", cartRoutes);
 
 // Start server
 app.listen(serverConfig.port, () => {

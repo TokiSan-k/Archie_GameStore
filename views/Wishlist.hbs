@@ -1,0 +1,153 @@
+<link rel="stylesheet" href="/css/wishlist.css">
+
+<div class="wishlist-page">
+    <div class="wishlist-header">
+        <h1><i class="fas fa-heart"></i> My Wishlist</h1>
+        <p class="wishlist-count">{{games.length}} {{#if (eq games.length 1)}}game{{else}}games{{/if}} in your wishlist</p>
+    </div>
+
+    {{#if error}}
+        <div class="error-message">{{error}}</div>
+    {{/if}}
+
+    {{#if games.length}}
+        <div class="wishlist-items">
+            {{#each games}}
+            <div class="wishlist-item" data-game-id="{{this.app_id}}">
+                <div class="item-image">
+                    <img src="{{this.header_image}}" alt="{{this.name}}" onerror="this.src='https://via.placeholder.com/300x150?text=No+Image'">
+                </div>
+                
+                <div class="item-details" onclick="window.location.href='/archie-game?id={{this.app_id}}'">
+                    <h3 class="item-title">{{this.name}}</h3>
+                    <div class="item-meta">
+                        {{#if this.release_date}}
+                        <span class="meta-item"><i class="fas fa-calendar"></i> {{this.release_date}}</span>
+                        {{/if}}
+                        {{#if this.genres}}
+                        <span class="meta-item"><i class="fas fa-gamepad"></i> {{this.genres}}</span>
+                        {{/if}}
+                    </div>
+                    {{#if this.short_description}}
+                    <p class="item-description">{{this.short_description}}</p>
+                    {{/if}}
+                </div>
+
+                <div class="item-actions">
+                    <div class="item-price">
+                        {{#if (eq this.price 0)}}
+                            <span class="price-free">Free</span>
+                        {{else}}
+                            <span class="price-value">${{formatPrice this.price}}</span>
+                        {{/if}}
+                    </div>
+                    <button class="btn-remove-wishlist" onclick="event.stopPropagation(); removeFromWishlist({{this.app_id}})">
+                        <i class="fas fa-heart"></i> Remove
+                    </button>
+                    <button class="btn-add-to-cart" onclick="event.stopPropagation(); addToCartFromWishlist({{this.app_id}})">
+                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+
+        <!-- Pagination -->
+        {{#if pagination.totalPages}}
+        <div class="pagination">
+            {{#if pagination.hasPrev}}
+            <a href="/wishlist?page={{pagination.prevPage}}" class="page-link">&laquo; Prev</a>
+            {{/if}}
+            
+            <span class="page-info">Page {{pagination.page}} of {{pagination.totalPages}}</span>
+            
+            {{#if pagination.hasNext}}
+            <a href="/wishlist?page={{pagination.nextPage}}" class="page-link">Next &raquo;</a>
+            {{/if}}
+        </div>
+        {{/if}}
+    {{else}}
+        <div class="empty-wishlist">
+            <i class="fas fa-heart-broken"></i>
+            <h2>Your wishlist is empty</h2>
+            <p>Start adding games to your wishlist by clicking the heart icon on game cards!</p>
+            <a href="/archie-game-store-all" class="btn-browse">Browse Games</a>
+        </div>
+    {{/if}}
+</div>
+
+<script src="/js/wishlist-handler.js"></script>
+<script src="/js/cart-handler.js"></script>
+
+<script>
+async function removeFromWishlist(gameId) {
+    const confirmed = await confirmDelete('this game from your wishlist');
+    if (!confirmed) return;
+    
+    try {
+        const response = await fetch('/wishlist/remove', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gameId })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            // Remove the item from the page
+            const item = document.querySelector(`[data-game-id="${gameId}"]`);
+            if (item) {
+                item.style.opacity = '0';
+                setTimeout(() => {
+                    item.remove();
+                    // Reload if no items left
+                    if (document.querySelectorAll('.wishlist-item').length === 0) {
+                        window.location.reload();
+                    }
+                }, 300);
+            }
+        } else {
+            console.error(data.message || 'Error removing from wishlist');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+async function addToCartFromWishlist(gameId) {
+    try {
+        const response = await fetch('/cart/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gameId, quantity: 1 })
+        });
+
+        const data = await response.json();
+        
+        if (response.status === 401) {
+            window.location.href = '/auth/login';
+            return;
+        }
+
+        if (data.success) {
+            // Show success notification
+            showCartNotification('Game added to cart!');
+            
+            // Visual feedback on button
+            const btn = event.target.closest('.btn-add-to-cart');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+            btn.style.backgroundColor = '#4CAF50';
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.backgroundColor = '';
+            }, 2000);
+        } else {
+            console.error(data.message || 'Error adding to cart');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+</script>

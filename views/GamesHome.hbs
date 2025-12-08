@@ -1,11 +1,9 @@
-<h2>All Games</h2>
-
 <div class="filter-section">
-    <form action="/archie-game-store-all" method="GET" style="display: flex; flex-wrap: wrap; gap: 20px; width: 100%; justify-content: center; align-items: center;">
-        <div class="filter-group">
-            <label for="search">Search Name</label>
-            <input type="text" id="search" name="search" placeholder="e.g. Legend of Rome" value="{{query.search}}">
-        </div>
+    <form action="/archie-game-store-all" method="GET" class="filter-form">
+        {{!-- Hidden input to preserve search query --}}
+        {{#if query.search}}
+        <input type="hidden" name="search" value="{{query.search}}">
+        {{/if}}
         
         <div class="filter-group">
             <label for="genre">Genre</label>
@@ -27,20 +25,98 @@
             <input type="number" id="maxPrice" name="maxPrice" placeholder="100" step="0.01" value="{{query.maxPrice}}">
         </div>
 
-        <div class="filter-group">
-            <label for="rating">Min Metacritic Score</label>
-            <input type="number" id="rating" name="rating" placeholder="0-100" min="0" max="100" value="{{query.rating}}">
+        <div class="filter-group dropdown-filter">
+            <label>Operating System</label>
+            <div class="dropdown-toggle" onclick="toggleDropdown('os-dropdown')">
+                <span class="dropdown-label">Select OS</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="dropdown-menu" id="os-dropdown">
+                <label class="checkbox-item">
+                    <input type="checkbox" name="windows" value="true" {{#if query.windows}}checked{{/if}}>
+                    <span>Windows</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="mac" value="true" {{#if query.mac}}checked{{/if}}>
+                    <span>Mac</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="linux" value="true" {{#if query.linux}}checked{{/if}}>
+                    <span>Linux</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="filter-group dropdown-filter">
+            <label>Categories</label>
+            <div class="dropdown-toggle" onclick="toggleDropdown('category-dropdown')">
+                <span class="dropdown-label">Select Categories</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="dropdown-menu" id="category-dropdown">
+                <label class="checkbox-item">
+                    <input type="checkbox" name="categories" value="Single-player" {{#if (includes query.categories 'Single-player')}}checked{{/if}}>
+                    <span>Single-player</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="categories" value="Multi-player" {{#if (includes query.categories 'Multi-player')}}checked{{/if}}>
+                    <span>Multi-player</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="categories" value="Steam Achievements" {{#if (includes query.categories 'Steam Achievements')}}checked{{/if}}>
+                    <span>Steam Achievements</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="categories" value="Partial Controller Support" {{#if (includes query.categories 'Partial Controller Support')}}checked{{/if}}>
+                    <span>Partial Controller Support</span>
+                </label>
+            </div>
         </div>
 
         <button type="submit" class="filter-btn">Filter</button>
-        <button type="button" class="filter-btn"><a href="/archie-home" style="background-color: #d4a017;color: #000; text-decoration: none;">Reset</a></button>
+        <button type="button" class="filter-btn"><a href="/archie-game-store-all" style="color: #000; text-decoration: none;">Reset</a></button>
     </form>
 </div>
 
+<script>
+function toggleDropdown(id) {
+    const dropdown = document.getElementById(id);
+    dropdown.classList.toggle('show');
+}
+
+// Prevent dropdown from closing when clicking inside
+document.addEventListener('DOMContentLoaded', function() {
+    const dropdownMenus = document.querySelectorAll('.dropdown-menu');
+    dropdownMenus.forEach(menu => {
+        menu.addEventListener('click', function(event) {
+            event.stopPropagation();
+        });
+    });
+});
+
+// Close dropdown when clicking outside
+window.onclick = function(event) {
+    if (!event.target.matches('.dropdown-toggle') && !event.target.closest('.dropdown-toggle') && !event.target.closest('.dropdown-menu')) {
+        const dropdowns = document.getElementsByClassName('dropdown-menu');
+        for (let i = 0; i < dropdowns.length; i++) {
+            const openDropdown = dropdowns[i];
+            if (openDropdown.classList.contains('show')) {
+                openDropdown.classList.remove('show');
+            }
+        }
+    }
+}
+</script>
+
 <div class="cards">
     {{#each games}}
-    <div class="card">
+    <div class="card" onclick="window.location.href='/archie-game?id={{this.app_id}}'">
         <div class="card-image">
+            {{!-- Only show wishlist heart for regular users, not publishers --}}
+            {{#unless (eq role "publisher")}}
+            <i class="fas fa-heart wishlist-heart" data-game-id="{{this.app_id}}" 
+               onclick="toggleWishlist({{this.app_id}}, this)" title="Add to Wishlist"></i>
+            {{/unless}}
             <img src="{{this.header_image}}" alt="{{this.name}}" onerror="this.src='https://via.placeholder.com/300x150?text=No+Image'">
         </div>
         <div class="card-content">
@@ -67,7 +143,7 @@
 
             <div class="card-actions">
                 <a href="/archie-game?id={{this.app_id}}" class="btn-read-more">Read More</a>
-                <a href="#" class="btn-add-cart">Add to Cart</a>
+                <button class="btn-add-cart" onclick="addToCart({{this.app_id}})">Add to Cart</button>
             </div>
         </div>
     </div>
@@ -90,3 +166,7 @@
     {{/if}}
 </div>
 {{/if}}
+
+<!-- Load wishlist and cart handler scripts -->
+<script src="/js/wishlist-handler.js"></script>
+<script src="/js/cart-handler.js"></script>

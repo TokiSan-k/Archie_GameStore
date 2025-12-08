@@ -8,9 +8,9 @@ exports.getAllGames = async (req, res, next) => {
         const limit = 12;
 
         // Filters from request
-        const { search, minPrice, maxPrice, genre, rating } = req.query;
+        const { search, minPrice, maxPrice, genre, windows, mac, linux, categories } = req.query;
 
-        // FETCH GAMES & COUNT (Controller is unaware of the single collection change)
+        // FETCH GAMES & COUNT
         const { games, totalPages } = await gamesDb.getFilteredGames({
             page,
             limit,
@@ -18,7 +18,10 @@ exports.getAllGames = async (req, res, next) => {
             minPrice,
             maxPrice,
             genre,
-            rating
+            windows,
+            mac,
+            linux,
+            categories
         });
 
         // GET ALL GENRES 
@@ -47,7 +50,7 @@ exports.getAllGames = async (req, res, next) => {
 
 exports.getGameDetails = async (req, res) => {
     const id = parseInt(req.query.id);
-    
+
     const game = await gamesDb.findGameById({ id });
 
     if (!game) return res.send("Game not found");
@@ -55,7 +58,7 @@ exports.getGameDetails = async (req, res) => {
     // convert tags object → array of tag names
     let tags = Object.keys(game.tags || {});
 
-    res.render("GameDetails", { 
+    res.render("GameDetails", {
         game,
         tags
     });
@@ -316,7 +319,7 @@ exports.showPublisherStatsPage = async (req, res) => {
         games.forEach(g => {
             if (!g.release_date) return;
             // Assuming format "MMM DD, YYYY" or similar where year is last 4 chars
-            const year = g.release_date.slice(-4); 
+            const year = g.release_date.slice(-4);
             if (!isNaN(year)) {
                 yearCount[year] = (yearCount[year] || 0) + 1;
             }
@@ -328,7 +331,7 @@ exports.showPublisherStatsPage = async (req, res) => {
 
         // 4. Bar chart: Price distribution
         // Buckets: $0-5, $5-10, $10-20, $20+
-        const priceDist = [0, 0, 0, 0]; 
+        const priceDist = [0, 0, 0, 0];
         games.forEach(g => {
             const p = g.price || 0;
             if (p <= 5) priceDist[0]++;
@@ -336,7 +339,7 @@ exports.showPublisherStatsPage = async (req, res) => {
             else if (p <= 20) priceDist[2]++;
             else priceDist[3]++;
         });
-        
+
         const priceLabels = ["$0 - $5", "$5 - $10", "$10 - $20", "$20+"];
         const priceValues = priceDist;
 

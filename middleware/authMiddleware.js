@@ -26,11 +26,11 @@ exports.isAuth = (req, res, next) => {
 exports.isPublisher = (req, res, next) => {
     if (!req.user || req.user.role !== "publisher") {
         console.log(`Access denied for user: ${req.user ? req.user.username : 'Unknown'} with role: ${req.user ? req.user.role : 'None'}`);
-        
+
         clearTokenCookie(res);
-        
+
         return res.status(403).render("auth/login", {
-            err_message: "Access Denied: Publisher role required." 
+            err_message: "Access Denied: Publisher role required."
         });
     }
     next();
@@ -39,9 +39,14 @@ exports.isPublisher = (req, res, next) => {
 exports.attachUserDataToView = (req, res, next) => {
     const token = req.cookies.token;
     if (token) {
-        const user = jwt.verify(token, process.env.JWT_SECRET);
-        res.locals.isLoggedIn = true;
-        res.locals.username = user.username;
+        try {
+            const user = jwt.verify(token, process.env.JWT_SECRET);
+            res.locals.isLoggedIn = true;
+            res.locals.username = user.username;
+            res.locals.role = user.role; // Add role to locals so publisher status persists
+        } catch (err) {
+            console.error("JWT verification error in attachUserDataToView:", err.message);
+        }
     }
     next();
 };
