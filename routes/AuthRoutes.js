@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const auth = require("../controllers/AuthController");
-const {isAuth, isPublisher } = require("../middleware/authMiddleware");
+const { isAuth, isPublisher } = require("../middleware/authMiddleware");
 
 router.get("/login", auth.showLoginPage);
 router.post("/login", auth.loginUser);

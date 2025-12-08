@@ -110,10 +110,13 @@ window.onclick = function(event) {
 
 <div class="cards">
     {{#each games}}
-    <div class="card">
+    <div class="card" onclick="window.location.href='/archie-game?id={{this.app_id}}'">
         <div class="card-image">
+            {{!-- Only show wishlist heart for regular users, not publishers --}}
+            {{#unless (eq role "publisher")}}
             <i class="fas fa-heart wishlist-heart" data-game-id="{{this.app_id}}" 
                onclick="toggleWishlist({{this.app_id}}, this)" title="Add to Wishlist"></i>
+            {{/unless}}
             <img src="{{this.header_image}}" alt="{{this.name}}" onerror="this.src='https://via.placeholder.com/300x150?text=No+Image'">
         </div>
         <div class="card-content">

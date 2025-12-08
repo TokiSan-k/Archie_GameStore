@@ -85,7 +85,13 @@ process.on("SIGINT", async () => {
 // Load routes
 const homeRoutes = require("./routes/HomeRoute.js");
 app.use("/archie-home", homeRoutes);
-app.get("/", (req, res) => {
+// Root route with role-based redirect
+app.get("/", attachUserDataToView, (req, res) => {
+  // Check if user is a publisher
+  if (res.locals.isLoggedIn && res.locals.role === 'publisher') {
+    return res.redirect("/publisher/home");
+  }
+  // Otherwise redirect to home
   res.redirect("/archie-home");
 });
 

@@ -99,7 +99,9 @@
             {{/each}}
         </div>
 
-        <button class="btn-primary">Add to Wishlist</button>
+        <button class="btn-primary" onclick="toggleWishlist({{game.app_id}}, this)">
+            <i class="fas fa-heart"></i> Add to Wishlist
+        </button>
     </div>
 
 </div>
@@ -113,7 +115,8 @@
 
 <a href="/archie-game-store-all" class="back-link">← Back to all games</a>
 
-
+<!-- Include wishlist handler script -->
+<script src="/js/wishlist-handler.js"></script>
 
 <!-- JS FOR MEDIA INTERACTION  -->
 

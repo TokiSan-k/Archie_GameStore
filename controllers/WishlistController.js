@@ -106,6 +106,21 @@ exports.getWishlist = async (req, res) => {
     }
 };
 
+// Get wishlist items (API endpoint for state initialization)
+exports.getWishlistItems = async (req, res) => {
+    try {
+        if (!req.user || !req.user.username) {
+            return res.status(401).json({ wishlist: [] });
+        }
+
+        const user = await User.findOne({ username: req.user.username });
+        res.json({ wishlist: user.wishlist || [] });
+    } catch (error) {
+        console.error("Error fetching wishlist items:", error);
+        res.status(500).json({ wishlist: [] });
+    }
+};
+
 // Check if game is in wishlist
 exports.checkWishlistStatus = async (req, res) => {
     try {

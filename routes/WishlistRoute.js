@@ -29,6 +29,9 @@ router.post("/remove", wishlistController.removeFromWishlist);
 // View wishlist page
 router.get("/", wishlistController.getWishlist);
 
+// API endpoint to get wishlist items (for state initialization)
+router.get("/api/items", wishlistController.getWishlistItems);
+
 // Check wishlist status for a game
 router.get("/check/:gameId", wishlistController.checkWishlistStatus);
 
