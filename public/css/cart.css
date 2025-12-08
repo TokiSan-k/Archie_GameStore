@@ -239,53 +239,107 @@ body.light-mode .summary-row {
     font-size: 1.3em;
 }
 
+/* BUTTONS — UPDATED HOVER EFFECTS */
+
 .btn-checkout,
 .btn-continue,
 .btn-clear {
     width: 100%;
     padding: 15px;
-    border: none;
     border-radius: 25px;
     font-weight: bold;
     font-size: 1.05em;
     cursor: pointer;
-    transition: all 0.3s ease;
     margin-top: 15px;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
 }
 
+/* CHECKOUT — SOLID BUTTON → becomes transparent on hover */
 .btn-checkout {
     background-color: var(--primary-color);
     color: #000;
+    border: 2px solid var(--primary-color);
+}
+
+.btn-checkout::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--primary-color);
+    z-index: -1;
+    transition: all 0.4s ease;
 }
 
 .btn-checkout:hover {
-    background-color: var(--secondary-color);
+    background-color: transparent;
+    color: var(--primary-color);
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(212, 160, 23, 0.4);
 }
 
+.btn-checkout:hover::after {
+    height: 0%;
+}
+
+/* CONTINUE — OUTLINE BUTTON → fills on hover */
 .btn-continue {
     background-color: transparent;
     color: var(--primary-color);
     border: 2px solid var(--primary-color);
 }
 
+.btn-continue::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    background: var(--primary-color);
+    z-index: -1;
+    transition: all 0.4s ease;
+}
+
 .btn-continue:hover {
-    background-color: var(--primary-color);
-    color: #000;
+    color: var(--bg-color);
     transform: translateY(-2px);
 }
 
+.btn-continue:hover::after {
+    height: 100%;
+}
+
+/* CLEAR — RED OUTLINE BUTTON → fills on hover */
 .btn-clear {
     background-color: transparent;
     color: #ff4d4d;
     border: 2px solid #ff4d4d;
 }
 
+.btn-clear::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    background: #ff4d4d;
+    z-index: -1;
+    transition: all 0.4s ease;
+}
+
 .btn-clear:hover {
-    background-color: #ff4d4d;
-    color: white;
+    color: var(--bg-color);
     transform: translateY(-2px);
+}
+
+.btn-clear:hover::after {
+    height: 100%;
 }
 
 .btn-checkout i,

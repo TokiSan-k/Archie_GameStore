@@ -174,22 +174,63 @@ body.light-mode .item-description {
     background-color: transparent;
     color: #ff4d4d;
     border: 2px solid #ff4d4d;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.btn-remove-wishlist::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    background: #ff4d4d;
+    transition: all 0.4s ease;
+    z-index: -1;
 }
 
 .btn-remove-wishlist:hover {
-    background-color: #ff4d4d;
-    color: white;
+    color: var(--bg-color);
     transform: translateY(-2px);
+}
+
+.btn-remove-wishlist:hover::after {
+    height: 100%;
 }
 
 .btn-add-to-cart {
-    background-color: var(--primary-color);
+    background-color: var(--primary-color);   
     color: #000;
+    border: 2px solid var(--primary-color);
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    transition: all 0.4s ease;
+}
+
+/* Reverse animation fill */
+.btn-add-to-cart::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;             
+    background: var(--primary-color);
+    transition: all 0.4s ease;
+    z-index: -1;
 }
 
 .btn-add-to-cart:hover {
-    background-color: var(--secondary-color);
+    background-color: transparent;   
+    color: var(--primary-color);    
     transform: translateY(-2px);
+}
+
+.btn-add-to-cart:hover::after {
+    height: 0%;    
 }
 
 /* Empty Wishlist State */
