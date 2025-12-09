@@ -58,13 +58,13 @@
                         {{/if}}
                     </div>
                     <div style="color: var(--primary-color); font-weight: bold;">
-                        ${{formatPrice this.subtotal}}
+                        ${{formatPriceCents this.subtotal}}
                     </div>
                 </div>
                 {{/each}}
 
                 <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--primary-color); font-size: 1.4em; font-weight: bold; text-align: right; color: var(--primary-color);">
-                    Total: ${{formatPrice total}}
+                    Total: ${{formatPriceCents total}}
                 </div>
             </div>
 
@@ -91,7 +91,7 @@
                     </a>
                     {{else}}
                     <button type="submit" class="btn-add-cart" style="padding: 18px 80px; font-size: 1.4em; font-weight: bold;">
-                        Pay ${{formatPrice total}}
+                        Pay ${{formatPriceCents total}}
                     </button>
                     {{/if}}
                 </div>
