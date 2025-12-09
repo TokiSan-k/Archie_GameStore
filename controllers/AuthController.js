@@ -10,41 +10,43 @@ const res_cookie_Age = 2 * 3600000;
 
 exports.showLoginPage = (req, res) => {
     const token = req.cookies.token;
-    if (token) {
-        clearTokenCookie(res);
-    }
-    res.render("auth/Login");
+    if (token) clearTokenCookie(res);
+
+    res.render("auth/Login", {
+        hideHeaderItems: true
+    });
 };
 
 exports.showRegisterPage = (req, res) => {
-    if (req.cookies.token)
-        clearTokenCookie(res);
-    res.render("auth/Register");
+    if (req.cookies.token) clearTokenCookie(res);
+
+    res.render("auth/Register", {
+        hideHeaderItems: true
+    });
 };
 
 exports.registerUser = async (req, res) => {
     const { name, username, email, password, role } = req.body;
 
     try {
-        // Check if username already exists
         const existing = await authDb.findUserByUsername(username);
         if (existing) {
             return res.render("auth/Register", {
-                error: "Username already exists"
+                error: "Username already exists",
+                hideHeaderItems: true
             });
         }
 
-        // Check if email already exists
         const existingEmail = await User.findOne({ email });
         if (existingEmail) {
             return res.render("auth/Register", {
-                error: "Email already exists"
+                error: "Email already exists",
+                hideHeaderItems: true
             });
         }
 
         const passwordHash = await bcrypt.hash(password, 10);
 
-        // Create new user with all required fields
         const newUser = await authDb.createNewUser({
             name,
             username,
@@ -70,7 +72,8 @@ exports.registerUser = async (req, res) => {
     } catch (err) {
         console.error("REGISTRATION ERROR:", err);
         return res.render("auth/Register", {
-            error: "Something went wrong. Try again."
+            error: "Something went wrong. Try again.",
+            hideHeaderItems: true
         });
     }
 };
@@ -83,7 +86,8 @@ exports.loginUser = async (req, res) => {
 
         if (!user) {
             return res.render("auth/Login", {
-                error: "Invalid username or password"
+                error: "Invalid username or password",
+                hideHeaderItems: true
             });
         }
 
@@ -91,7 +95,8 @@ exports.loginUser = async (req, res) => {
 
         if (!passwordMatch) {
             return res.render("auth/Login", {
-                error: "Invalid username or password"
+                error: "Invalid username or password",
+                hideHeaderItems: true
             });
         }
 
@@ -107,7 +112,6 @@ exports.loginUser = async (req, res) => {
             maxAge: res_cookie_Age
         });
 
-        // Role-based redirect
         if (user.role === 'publisher') {
             return res.redirect("/publisher/home");
         }
@@ -117,13 +121,16 @@ exports.loginUser = async (req, res) => {
     } catch (err) {
         console.log(err);
         return res.render("auth/Login", {
-            error: "Something went wrong. Try again."
+            error: "Something went wrong. Try again.",
+            hideHeaderItems: true
         });
     }
 };
 
 exports.showPublisherRegisterPage = (req, res) => {
-    res.render("auth/RegisterPublisher");
+    res.render("auth/RegisterPublisher", {
+        hideHeaderItems: true
+    });
 };
 
 exports.registerPublisher = async (req, res) => {
@@ -136,7 +143,8 @@ exports.registerPublisher = async (req, res) => {
 
         if (existingUser) {
             return res.render("auth/RegisterPublisher", {
-                error: "Email or username already exists."
+                error: "Email or username already exists.",
+                hideHeaderItems: true
             });
         }
 
@@ -157,7 +165,8 @@ exports.registerPublisher = async (req, res) => {
     } catch (err) {
         console.error("Publisher Registration Error:", err);
         return res.render("auth/RegisterPublisher", {
-            error: "Failed to create publisher account."
+            error: "Failed to create publisher account.",
+            hideHeaderItems: true
         });
     }
 };

@@ -17,18 +17,20 @@
 </a>
             </div>
 
-            {{!-- Hide search bar for publishers --}}
-            {{#unless (eq role "publisher")}}
-            <div class="nav-center">
-                <form action="/archie-game-store-all" method="GET" class="nav-search-form">
-                    <input type="text" name="search" class="nav-search-input" 
-                           placeholder="Search games..." value="{{query.search}}">
-                    <button type="submit" class="nav-search-btn">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </form>
-            </div>
-            {{/unless}}
+           {{!-- Hide search bar for publishers AND for login/register pages --}}
+{{#unless hideHeaderItems}}
+    {{#unless (eq role "publisher")}}
+    <div class="nav-center">
+        <form action="/archie-game-store-all" method="GET" class="nav-search-form">
+            <input type="text" name="search" class="nav-search-input" 
+                   placeholder="Search games..." value="{{query.search}}">
+            <button type="submit" class="nav-search-btn">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+    {{/unless}}
+{{/unless}}
 
             <div class="nav-right">
                 {{!-- Wishlist and Cart Links (visible only for regular users, not publishers) --}}

@@ -1,0 +1,109 @@
+<main style="margin-top: 100px; min-height: calc(100vh - 200px);">
+
+    <section style="width: 100%; max-width: 900px; margin: 40px auto;">
+        <div style="background: var(--card-bg); padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            {{#if removedGames.length}}
+            <div style="background: #d4edda; color: #155724; padding: 18px; margin: 18px; margin: 0 auto 30px; max-width: 700px; border-radius: 12px; border-left: 6px solid #28a745; text-align: center; font-weight: 600;">
+                Success: {{removedGames.length}} game(s) removed from cart because you already own them:<br>
+                <strong>{{#each removedGames}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</strong>
+            </div>
+            {{/if}}
+            <!-- Header -->
+            <h1 style="text-align: center; font-size: 2.6em; color: var(--primary-color); margin-bottom: 10px;">
+                Checkout
+            </h1>
+            <p style="text-align: center; opacity: 0.8; font-size: 1.1em; margin-bottom: 40px;">
+                Review your order and complete the purchase
+            </p>
+
+            <!-- User Info + Balance -->
+            <div style="display: flex; flex-wrap: wrap; gap: 30px; margin-bottom: 50px; justify-content: center;">
+                
+                <!-- User Info -->
+                <div style="flex: 1; min-width: 300px; background: rgba(212,160,23,0.08); padding: 25px 30px; border-radius: 16px; border: 2px solid rgba(212,160,23,0.2);">
+                    <h3 style="color: var(--primary-color); margin-bottom: 15px; text-align: center;">
+                        Account Details
+                    </h3>
+                    <p><strong>Name:</strong> {{user.name}}</p>
+                    <p><strong>Username:</strong> {{user.username}}</p>
+                    <p><strong>Email:</strong> {{user.email}}</p>
+                </div>
+
+                <!-- Balance -->
+                <div style="flex: 1; min-width: 300px; background: rgba(212,160,23,0.1); padding: 25px 35px; border-radius: 16px; border: 2px solid rgba(212,160,23,0.3); text-align: center;">
+                    <h3 style="color: var(--primary-color); margin-bottom: 15px; font-size: 1.5em;">
+                        Current Balance
+                    </h3>
+                    <div style="font-size: 3.2em; font-weight: bold; color: var(--primary-color); margin: 20px 0;">
+                        ${{formatPriceCents user.balance}}
+                    </div>
+                    <a href="/user/add-currency" class="btn-add-cart" style="padding: 10px 30px;">
+                        Add Funds
+                    </a>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div style="background: rgba(212,160,23,0.05); padding: 25px; border-radius: 16px; margin-bottom: 40px;">
+                <h3 style="color: var(--primary-color); margin-bottom: 20px; text-align: center; font-size: 1.8em;">
+                    Order Summary
+                </h3>
+
+                {{#each cartItems}}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid rgba(212,160,23,0.2);">
+                    <div style="flex: 1;">
+                        <strong>{{this.name}}</strong>
+                        {{#if (gt this.quantity 1)}}
+                        <span style="opacity: 0.7; margin-left: 8px;">×{{this.quantity}}</span>
+                        {{/if}}
+                    </div>
+                    <div style="color: var(--primary-color); font-weight: bold;">
+                        ${{formatPriceCents this.subtotal}}
+                    </div>
+                </div>
+                {{/each}}
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--primary-color); font-size: 1.4em; font-weight: bold; text-align: right; color: var(--primary-color);">
+                    Total: ${{formatPriceCents total}}
+                </div>
+            </div>
+
+            <!-- Billing Email -->
+            <form action="/cart/checkout" method="POST">
+                <div style="max-width: 500px; margin: 0 auto 40px;">
+                    <label style="display: block; margin-bottom: 10px; color: var(--text-color); font-size: 1.1em;">
+                        Billing Email (Invoice will be sent here)
+                    </label>
+                    <input type="email" name="billingEmail" value="{{user.email}}" required
+                           style="width: 100%; padding: 14px; border-radius: 10px; border: 2px solid rgba(212,160,23,0.4); background: var(--card-bg); color: var(--text-color); font-size: 1em; outline: none; transition: 0.3s;"
+                           onfocus="this.style.borderColor='var(--primary-color)'"
+                           onblur="this.style.borderColor='rgba(212,160,23,0.4)'">
+                </div>
+
+                <!-- Confirm Button -->
+                <div style="text-align: center;">
+                    {{#if insufficientBalance}}
+                    <p style="color: #ff4d4d; font-size: 1.2em; margin-bottom: 20px;">
+                        Insufficient balance! Please add funds.
+                    </p>
+                    <a href="/user/add-currency" class="btn-add-cart" style="padding: 16px 60px; font-size: 1.3em;">
+                        Add Funds First
+                    </a>
+                    {{else}}
+                    <button type="submit" class="btn-add-cart" style="padding: 18px 80px; font-size: 1.4em; font-weight: bold;">
+                        Pay ${{formatPriceCents total}}
+                    </button>
+                    {{/if}}
+                </div>
+            </form>
+
+            <!-- Back to Cart -->
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="/cart" style="color: var(--text-color); opacity: 0.7; text-decoration: underline;">
+                    Back to Cart
+                </a>
+            </div>
+        </div>
+    </section>
+
+</main>

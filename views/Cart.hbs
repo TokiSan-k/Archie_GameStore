@@ -32,17 +32,17 @@
                             <span class="price">${{formatPrice this.price}}</span>
                         {{/if}}
                     </div>
-
+{{!-- 
                     <div class="item-quantity" onclick="event.stopPropagation();">
                         <button class="qty-btn" onclick="updateQuantity({{this.app_id}}, {{this.quantity}} - 1)">-</button>
                         <input type="number" class="qty-input" value="{{this.quantity}}" min="1" 
                                onchange="updateQuantity({{this.app_id}}, this.value)" readonly>
                         <button class="qty-btn" onclick="updateQuantity({{this.app_id}}, {{this.quantity}} + 1)">+</button>
-                    </div>
+                    </div> --}}
 
-                    <div class="item-subtotal">
+                    {{!-- <div class="item-subtotal">
                         <span class="subtotal">${{formatPrice this.subtotal}}</span>
-                    </div>
+                    </div> --}}
 
                     <button class="btn-remove" onclick="event.stopPropagation(); removeFromCart({{this.app_id}})" title="Remove from cart">
                         <i class="fas fa-trash"></i>
@@ -67,7 +67,7 @@
                     <span class="summary-value">${{totalPrice}}</span>
                 </div>
                 
-                <button class="btn-checkout">
+                <button class="btn-checkout" onclick="window.location.href='/cart/checkout'">
                     <i class="fas fa-credit-card"></i> Proceed to Checkout
                 </button>
                 

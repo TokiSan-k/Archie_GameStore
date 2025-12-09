@@ -31,10 +31,21 @@ const UserSchema = new mongoose.Schema(
             default: "user"
         },
 
+        balance: {
+            type: Number,
+            default: 0
+        },
+
         /* Wishlist - array of game app_ids */
         wishlist: {
             type: [Number],
             default: []
+        },
+
+        library: {
+            type: [Number], // array of app_id
+            default: [],
+            unique: true
         },
 
         /* Cart - array of objects with app_id and quantity */
