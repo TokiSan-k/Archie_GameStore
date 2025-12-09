@@ -62,7 +62,16 @@ app.engine(
         // Convert to number and format to 2 decimal places
         const numPrice = parseFloat(price);
         return isNaN(numPrice) ? '0.00' : numPrice.toFixed(2);
-      }
+      },
+      formatPriceCents: (cents) => {
+        const dollars = (cents || 0) / 100;
+        return dollars.toFixed(2); // → "19.99"
+      },
+      eq:  (a, b) => a == b,
+      gt:  (a, b) => a > b,
+      gte: (a, b) => a >= b,
+      lt:  (a, b) => a < b,
+      lte: (a, b) => a <= b
     }
   })
 );
@@ -109,6 +118,9 @@ app.use("/wishlist", wishlistRoutes);
 
 const cartRoutes = require("./routes/CartRoute.js");
 app.use("/cart", cartRoutes);
+
+const userRoutes = require("./routes/UserRoute.js");
+app.use("/user", userRoutes);
 
 // Start server
 app.listen(serverConfig.port, () => {

@@ -1,5 +1,9 @@
 const User = require("../models/users");
 const Game = require("../models/games");
+const { generatePdfBill } = require("../util/pdf");
+const { sendEmailWithPdf } = require("../util/email");
+
+const formatPrice = (cents) => (cents / 100).toFixed(2);
 
 // Add game to cart
 exports.addToCart = async (req, res) => {
@@ -151,5 +155,159 @@ exports.clearCart = async (req, res) => {
     } catch (error) {
         console.error("Error clearing cart:", error);
         res.status(500).json({ success: false, message: "Server error" });
+    }
+};
+
+exports.getCheckout = async (req, res) => {
+    try {
+        if (!req.user?.userId) return res.redirect("/auth/login");
+
+        const user = await User.findById(req.user.userId);
+        if (!user) return res.redirect("/auth/login");
+
+        if (!user.cart.length) return res.redirect("/cart");
+
+        // Fetch games in cart
+        const gameIds = user.cart.map(i => i.app_id);
+        const games = await Game.find({ app_id: { $in: gameIds } }).lean();
+
+        // Detect and remove already owned games
+        const gamesToRemove = [];
+        const validCartItems = [];
+        let totalCents = 0;
+
+        for (const item of user.cart) {
+            const game = games.find(g => g.app_id === item.app_id);
+            if (!game) continue;
+
+            if (user.library.includes(item.app_id)) {
+                gamesToRemove.push(game.name);
+                continue; // skip — don't add to checkout
+            }
+
+            // Game is new → keep it
+            const subtotal = (game.price * item.quantity) * 100;
+            totalCents += subtotal;
+
+            validCartItems.push({
+                app_id: game.app_id,
+                name: game.name,
+                price: game.price,
+                quantity: item.quantity,
+                subtotal
+            });
+        }
+
+        // If some games were removed → update user's cart in DB
+        if (gamesToRemove.length > 0) {
+            user.cart = user.cart.filter(item => 
+                !gamesToRemove.includes(
+                    games.find(g => g.app_id === item.app_id)?.name
+                )
+            );
+            await user.save();
+        }
+
+        const insufficientBalance = user.balance < totalCents;
+
+        res.render("purchase/Checkout", {
+            user: user.toObject(),
+            cartItems: validCartItems,
+            total: totalCents,
+            removedGames: gamesToRemove,
+            insufficientBalance,
+            pageTitle: "Checkout"
+        });
+
+    } catch (err) {
+        console.error("Checkout error:", err);
+        res.redirect("/cart");
+    }
+};
+
+exports.processCheckout = async (req, res) => {
+    try {
+        const { billingEmail } = req.body;
+
+        if (!req.user?.userId) return res.redirect("/auth/login");
+
+        const user = await User.findById(req.user.userId).lean();
+        if (!user || user.cart?.length === 0) return res.redirect("/cart");
+
+        // Fetch games
+        const gameIds = user.cart.map(i => i.app_id);
+        const games = await Game.find({ app_id: { $in: gameIds } });
+
+        // Build purchase list + real total (skip already owned)
+        let realTotalCents = 0;
+        const gamesToAdd = [];
+
+        const cartItemsForInvoice = [];
+
+        for (const item of user.cart) {
+            const game = games.find(g => g.app_id === item.app_id);
+            if (!game) continue;
+
+            // Skip if already owned
+            if (user.library.includes(item.app_id)) {
+                continue;
+            }
+
+            const subtotalCents = ((game.price * item.quantity) * 100);
+            realTotalCents += subtotalCents;
+
+            gamesToAdd.push(item.app_id);
+
+            cartItemsForInvoice.push({
+                name: game.name,
+                quantity: item.quantity,
+                price: game.price,
+                subtotal: (subtotalCents/100)
+            });
+        }
+
+        // No new games → block purchase
+        if (gamesToAdd.length === 0) {
+            return res.redirect("/cart?msg=already_owned");
+        }
+
+        // Check balance (balance stored in cents)
+        if (user.balance < realTotalCents) {
+            return res.redirect("/cart/checkout?msg=insufficient");
+        }
+
+        await User.findByIdAndUpdate(
+            req.user.userId,
+            {
+                $inc: { balance: -realTotalCents },
+                $addToSet: { library: { $each: gamesToAdd } },
+                $set: { cart: [] }
+            }
+        );
+
+        // Generate PDF
+        const pdfBuffer = await generatePdfBill({
+            name: user.name,
+            username: user.username,
+            email: user.email,
+            billingEmail: billingEmail || user.email,
+            items: cartItemsForInvoice,
+            total: (realTotalCents/100),
+            date: new Date()
+        });
+
+        // Send email (don't fail purchase if email fails)
+        try {
+            await sendEmailWithPdf(billingEmail || user.email, pdfBuffer);
+        } catch (emailErr) {
+            console.error("Email failed but purchase succeeded:", emailErr.message);
+        }
+
+        // Success!
+        res.redirect("/user/home?msg=success&amount=${realTotalCents/100}");
+
+    } catch (mainErr) {
+        console.error("Checkout failed:", mainErr);
+        res.redirect("/cart/checkout?msg=error");
     }
 };

@@ -43,7 +43,7 @@ exports.attachUserDataToView = (req, res, next) => {
             const user = jwt.verify(token, process.env.JWT_SECRET);
             res.locals.isLoggedIn = true;
             res.locals.username = user.username;
-            res.locals.role = user.role; // Add role to locals so publisher status persists
+            res.locals.role = user.role;
         } catch (err) {
             console.error("JWT verification error in attachUserDataToView:", err.message);
         }

@@ -1,19 +1,153 @@
-{{! views/user/UserHome.hbs }}
-<link rel="stylesheet" href="/css/login.css">
 
-<section class="dashboard">
-    <h2>Welcome, {{username}}</h2>
+<section class="user-profile-section" style="width: 100%; max-width: 1200px; margin: 40px auto;">
+    <div style="background: var(--card-bg); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: flex; flex-wrap: wrap; gap: 40px; align-items: center; justify-content: space-between;">
+        
+        <!-- Left: User Info -->
+        <div style="flex: 1; min-width: 300px; text-align: left;">
+            <h1 style="font-size: 2.4em; margin-bottom: 8px; color: var(--primary-color);">
+                Welcome back, {{user.name}}!
+            </h1>
+            <div style="font-size: 1.1em; opacity: 0.9; line-height: 1.8;">
+                <p><strong>Username:</strong> {{user.username}}</p>
+                <p><strong>Email:</strong> {{user.email}}</p>
+            </div>
+        </div>
 
-    <div class="dashboard-card">
-        <p>Your role: <strong>{{role}}</strong></p>
-
-        <ul class="dashboard-actions">
-            <li><a href="/games">Browse Games</a></li>
-            <li><a href="/wishlist">Your Wishlist</a></li>
-            <li><a href="/cart">Your Cart</a></li>
-
-            <!-- FIXED LOGOUT PATH -->
-            <li><a href="/auth/logout">Logout</a></li>
-        </ul>
+        <!-- Right: Wallet / Currency Balance -->
+        <div style="flex: 1; min-width: 300px; text-align: center; background: rgba(212,160,23,0.1); padding: 25px; border-radius: 16px; border: 2px solid rgba(212,160,23,0.3);">
+            <h3 style="font-size: 1.4em; margin-bottom: 12px; color: var(--primary-color);">
+                <i class="fas fa-coins" style="margin-right: 8px;"></i> Your Balance
+            </h3>
+            <div style="font-size: 2.8em; font-weight: bold; color: var(--primary-color); margin: 15px 0;">
+                ${{formatPriceCents user.balance}}
+            </div>
+            <a href="/user/add-currency" class="filter-btn" style="display: inline-block; padding: 12px 32px; font-size: 1.1em; background: var(--primary-color); color: #000; text-decoration: none;">
+                <i class="fas fa-plus-circle" style="margin-right: 8px;"></i>
+                Add Currency
+            </a>
+        </div>
     </div>
 </section>
+
+
+<section class="wishlist-section" style="width: 100%; max-width: 1400px; margin: 40px auto;">
+    <h2 style="text-align: center; margin-bottom: 30px; font-size: 2em; color: var(--primary-color);">
+        My Wishlist {{#if wishlistGames.length}}({{wishlistGames.length}}){{/if}}
+    </h2>
+
+    {{#if wishlistGames.length}}
+    <div class="wishlist-carousel-container" style="position: relative; overflow: hidden;">
+        <button class="carousel-arrow left-arrow" onclick="scrollWishlist(-1)">&#8592;</button>
+
+        <div class="wishlist-carousel" id="wishlistCarousel">
+            {{#each wishlistGames}}
+            <div class="card wishlist-card" onclick="window.location.href='/archie-game?id={{this.app_id}}'">
+                <div class="card-image">
+                    <i class="fas fa-heart wishlist-heart in-wishlist" 
+                       data-game-id="{{this.app_id}}" 
+                       onclick="event.stopPropagation(); toggleWishlist({{this.app_id}}, this)"
+                       title="Remove from Wishlist"></i>
+                    <img src="{{this.header_image}}" alt="{{this.name}}"
+                         onerror="this.src='https://via.placeholder.com/300x150?text=No+Image'">
+                </div>
+                <div class="card-content">
+                    <h3>{{this.name}}</h3>
+                    <div class="price">
+                        {{#if (eq this.price 0)}}Free{{else}}${{formatPrice this.price}}{{/if}}
+                    </div>
+                    <div class="optional-fields">
+                        {{#if this.release_date}}<p>Calendar {{this.release_date}}</p>{{/if}}
+                        {{#if this.genres}}<p>Gamepad {{this.genres}}</p>{{/if}}
+                    </div>
+                    <div class="card-actions">
+                        <a href="/archie-game?id={{this.app_id}}" class="btn-read-more">View Details</a>
+                        <button class="btn-add-cart" onclick="event.stopPropagation(); addToCart({{this.app_id}})">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+
+        <button class="carousel-arrow right-arrow" onclick="scrollWishlist(1)">&#x2192;</button>
+    </div>
+    {{else}}
+    <p style="text-align: center; font-size: 1.3em; opacity: 0.7; margin-top: 40px;">
+        Your wishlist is empty. <a href="/archie-game-store-all" style="color: var(--primary-color);">Browse games</a> and add some!
+    </p>
+    {{/if}}
+</section>
+
+<!-- Library Section -->
+<section class="library-section" style="width: 100%; max-width: 1400px; margin: 80px auto 40px;">
+    <h2 style="text-align: center; margin-bottom: 30px; font-size: 2em; color: var(--primary-color);">
+        My Library {{#if libraryGames.length}}({{libraryGames.length}}){{/if}}
+    </h2>
+
+    {{#if libraryGames.length}}
+    <div class="cards" style="justify-content: center; gap: 30px; flex-wrap: wrap;">
+        {{#each libraryGames}}
+        <div class="card" onclick="window.location.href='/archie-game?id={{this.app_id}}'" style="cursor: pointer;">
+            <div class="card-image">
+                <img src="{{this.header_image}}" alt="{{this.name}}"
+                     onerror="this.src='https://via.placeholder.com/300x150?text=No+Image'">
+            </div>
+            <div class="card-content">
+                <h3>{{this.name}}</h3>
+                <div class="price" style="color: #4ade80; font-weight: bold; font-size: 1.1em;">
+                    Owned
+                </div>
+                <div class="card-actions">
+                    <a href="/archie-game?id={{this.app_id}}" class="btn-add-cart">
+                        Play Now
+                    </a>
+                </div>
+            </div>
+        </div>
+        {{/each}}
+    </div>
+    {{else}}
+    <p style="text-align: center; font-size: 1.3em; opacity: 0.7; margin-top: 40px;">
+        You haven't purchased any games yet. 
+        <a href="/archie-game-store-all" style="color: var(--primary-color);">Start shopping!</a>
+    </p>
+    {{/if}}
+</section>
+
+<section style="text-align: center; margin: 60px 0;">
+    <a href="/archie-game-store-all" class="filter-btn" style="display: inline-block; padding: 12px 40px; font-size: 1.1em;">
+        Continue Shopping
+    </a>
+</section>
+
+{{!-- Same scripts as before --}}
+<script src="/js/wishlist-handler.js"></script>
+<script src="/js/cart-handler.js"></script>
+<script>
+    function scrollWishlist(direction) {
+        const carousel = document.getElementById('wishlistCarousel');
+        const cardWidth = 330; // 300px card + 30px gap
+        carousel.scrollBy({ left: direction * cardWidth * 3, behavior: 'smooth' });
+    }
+    const carousel = document.getElementById('wishlistCarousel');
+    const leftArrow = document.querySelector('.left-arrow');
+    const rightArrow = document.querySelector('.right-arrow');
+    function toggleArrows() {
+        leftArrow.style.display = carousel.scrollLeft <= 0 ? 'none' : 'flex';
+        rightArrow.style.display = carousel.scrollLeft >= (carousel.scrollWidth - carousel.clientWidth - 10) ? 'none' : 'flex';
+    }
+    carousel.addEventListener('scroll', toggleArrows);
+    window.addEventListener('load', toggleArrows);
+    window.addEventListener('resize', toggleArrows);
+</script>
+
+<style>
+    .wishlist-carousel { display: flex; gap: 30px; overflow-x: auto; scroll-behavior: smooth; padding: 20px 0; scrollbar-width: none; }
+    .wishlist-carousel::-webkit-scrollbar { display: none; }
+    .wishlist-card { flex: 0 0 300px; cursor: pointer; }
+    .carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(212,160,23,0.9); color: #000; border: none; width: 50px; height: 50px; border-radius: 50%; font-size: 1.5em; cursor: pointer; z-index: 10; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s; }
+    .carousel-arrow:hover { background: var(--primary-color); transform: translateY(-50%) scale(1.1); }
+    .left-arrow { left: 10px; }
+    .right-arrow { right: 10px; }
+</style>

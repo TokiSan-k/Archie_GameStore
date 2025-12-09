@@ -35,4 +35,7 @@ router.get("/", cartController.getCart);
 // Clear cart
 router.post("/clear", cartController.clearCart);
 
+router.get("/checkout", cartController.getCheckout);
+router.post("/checkout", cartController.processCheckout);
+
 module.exports = router;
