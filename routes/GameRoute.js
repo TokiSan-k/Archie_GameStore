@@ -3,18 +3,8 @@ const router = express.Router();
 const controller = require("../controllers/GamesController");
 const { isAuth, isPublisher, attachUserDataToView } = require("../middleware/authMiddleware");
 
-// Middleware to redirect publishers away from game store
-const redirectPublisherHome = (req, res, next) => {
-    attachUserDataToView(req, res, () => {
-        if (res.locals.isLoggedIn && res.locals.role === 'publisher') {
-            return res.redirect("/publisher/home");
-        }
-        next();
-    });
-};
-
-// show all games - redirect publishers to their home
-router.get("/archie-game-store-all", redirectPublisherHome, controller.getAllGames);
+// show all games - accessible to all users including publishers
+router.get("/archie-game-store-all", attachUserDataToView, controller.getAllGames);
 
 // game details page
 router.get("/archie-game", controller.getGameDetails);

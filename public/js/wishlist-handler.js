@@ -1,7 +1,11 @@
 // Wishlist Handler JavaScript
 
 // Toggle wishlist heart icon
-async function toggleWishlist(gameId, heartIcon) {
+async function toggleWishlist(event, gameId, heartIcon) {
+    // Prevent the card's onclick from firing
+    event.stopPropagation();
+    event.preventDefault();
+
     try {
         // Check if already in wishlist
         const isInWishlist = heartIcon.classList.contains('in-wishlist');

@@ -1,7 +1,13 @@
 // Cart Handler JavaScript
 
 // Add game to cart
-async function addToCart(gameId, quantity = 1) {
+async function addToCart(event, gameId, quantity = 1) {
+    // Prevent the card's onclick from firing if event is provided
+    if (event && event.stopPropagation) {
+        event.stopPropagation();
+        event.preventDefault();
+    }
+
     try {
         const response = await fetch('/cart/add', {
             method: 'POST',

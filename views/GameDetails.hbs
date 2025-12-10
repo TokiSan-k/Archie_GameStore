@@ -92,19 +92,13 @@
             {{/each}}
         </div>
 
-        <div class="info-block">
-            <strong>Tags:</strong><br>
-            {{#each ../tags}}
-                <span class="tag-badge">{{this}}</span>
-            {{/each}}
-        </div>
 
         <div class="card-actions" style="width: ;">
-            <button class="btn-primary" onclick="toggleWishlist({{game.app_id}}, this)">
+            <button class="btn-primary" onclick="toggleWishlist(event, {{game.app_id}}, this)">
                 <i class="fas fa-heart"></i> Add to Wishlist
             </button>
 
-            <button class="btn-primary" onclick="addToCart({{game.app_id}})">
+            <button class="btn-primary" onclick="addToCart(event, {{game.app_id}})">
                 Add to Cart
             </button>
         </div>

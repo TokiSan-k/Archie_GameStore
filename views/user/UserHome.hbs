@@ -49,7 +49,7 @@
                 <div class="card-image">
                     <i class="fas fa-heart wishlist-heart in-wishlist" 
                        data-game-id="{{this.app_id}}" 
-                       onclick="event.stopPropagation(); toggleWishlist({{this.app_id}}, this)"
+                       onclick="toggleWishlist(event, {{this.app_id}}, this)"
                        title="Remove from Wishlist"></i>
                     <img src="{{this.header_image}}" alt="{{this.name}}"
                          onerror="this.src='https://via.placeholder.com/300x150?text=No+Image'">
@@ -65,7 +65,7 @@
                     </div>
                     <div class="card-actions">
                         <a href="/archie-game?id={{this.app_id}}" class="btn-read-more">View Details</a>
-                        <button class="btn-add-cart" onclick="event.stopPropagation(); addToCart({{this.app_id}})">
+                        <button class="btn-add-cart" onclick="addToCart(event, {{this.app_id}})">
                             Add to Cart
                         </button>
                     </div>
