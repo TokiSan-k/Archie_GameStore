@@ -97,6 +97,8 @@ exports.findGameById = async ({ id }) => {
     return game;
 };
 
+
+
 exports.addGame = async (gameData) => {
     const db = await ensureDbConnection();
     const collection = db.collection("games");
@@ -120,4 +122,28 @@ exports.deleteGame = async (app_id) => {
     const collection = db.collection("games");
     const result = await collection.deleteOne({ app_id: app_id });
     return result;
+};
+
+exports.getAllGamesPaginated = async (limit, skip) => {
+    const db = await ensureDbConnection();
+
+    return await db.collection("games")
+        .find({})
+        .skip(skip)
+        .limit(limit)
+        .toArray();
+};
+
+exports.apiGetGameDetails = async (req, res) => {
+    const id = req.query.id;
+    console.log("ID received:", id);
+
+    const game = await gamesDb.findGameById(id);
+    console.log("Game fetched:", game);
+
+    if (!game) {
+        return res.status(404).json({ error: "Game not found" });
+    }
+
+    return res.render("game-details", { game });
 };

@@ -1,103 +1,106 @@
-/* GENERAL LAYOUT */
+/* ===== GENERAL PAGE LAYOUT ===== */
+
 .publisher-dashboard {
-    max-width: 1200px;
-    margin: 40px auto;
-    padding: 0 20px 60px;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+/* ===== FORM LAYOUT (same pattern as Add Game) ===== */
+
+.publisher-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 1rem;
+    font-weight: 600;
     color: var(--text-color);
 }
 
-/* HEADER SECTION */
-.dash-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 30px;
-    margin-bottom: 40px;
+.form-group input {
+    padding: 12px 14px;
+    font-size: 1rem;
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 10px;
+    background: #fdfdfd;
+    color: #333;
+    outline: none;
 }
 
-.dash-header h1 {
-    font-size: 34px;
-    margin-bottom: 6px;
-}
-
-.dash-role span {
-    color: var(--primary-color);
-    font-weight: 600;
-}
-
-/* BUTTONS */
-.dash-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.dash-btn {
-    padding: 10px 20px;
-    border-radius: 30px;
+.form-group input:focus {
     border: 1px solid var(--primary-color);
-    background: transparent;
-    color: var(--primary-color);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    transition: 0.25s ease;
+    box-shadow: 0 0 4px rgba(212,160,23,0.4);
 }
 
-.dash-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(212, 160, 23, 0.25);
+.form-group input[readonly] {
+    background: #eee;
+    cursor: default;
 }
 
-.dash-btn.primary {
+/* ===== MESSAGES ===== */
+
+.form-error,
+.form-success {
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    width: fit-content;
+    margin-bottom: 15px;
+}
+
+.form-error {
+    color: #b3261e;
+    background: #ffe7e7;
+    border: 1px solid #f2b3b3;
+}
+
+.form-success {
+    color: #137a3a;
+    background: #e6f6ed;
+    border: 1px solid #9cd7b5;
+}
+
+/* ===== FORM ACTIONS (Submit Button) ===== */
+
+.form-actions {
+    margin-top: 10px;
+}
+
+.btn-primary {
+    padding: 12px 20px;
     background: var(--primary-color);
-    color: #000;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease-in-out;
 }
 
-.dash-btn.outline {
-    opacity: 0.75;
+.btn-primary:hover {
+    background: var(--secondary-color);
+    transform: translateY(-2px);
 }
 
-/* SECTION TITLE */
-.section-title {
-    font-size: 22px;
-    margin-bottom: 8px;
-}
-
-.section-desc {
-    font-size: 14px;
-    opacity: 0.8;
-    margin-bottom: 16px;
-}
-
-/* ERROR MESSAGE */
-.dash-error {
-    color: #ff4f4f;
-    margin-bottom: 20px;
-}
-
-/* EMBEDDED CHART */
-.chart-container {
-    width: 100%;
-    max-width: 900px;
-    background: var(--card-bg);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-}
-
-.publisher-chart-wrapper {
-    width: 100%;
-    margin: 40px auto;
-    padding: 0 20px;
-    display: flex;
-}
-
-
-/* RESPONSIVE */
-@media (max-width: 768px) {
-    .dash-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+.btn-primary:active {
+    transform: translateY(0);
 }

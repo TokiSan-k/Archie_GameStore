@@ -113,7 +113,7 @@ exports.loginUser = async (req, res) => {
         });
 
         if (user.role === 'publisher') {
-            return res.redirect("/publisher/home");
+            return res.redirect("/publisher/stats");
         }
 
         return res.redirect("/archie-game-store-all");
@@ -167,6 +167,68 @@ exports.registerPublisher = async (req, res) => {
         return res.render("auth/RegisterPublisher", {
             error: "Failed to create publisher account.",
             hideHeaderItems: true
+        });
+    }
+};
+
+exports.showPublisherProfile = async (req, res) => {
+    try {
+        // req.user.userId comes from the JWT
+        const user = await User.findById(req.user.userId);
+
+        if (!user) {
+            return res.render("publisher/Profile", {
+                error: "User not found."
+            });
+        }
+
+        res.render("publisher/Profile", {
+            username: user.username,
+            email: user.email,
+            name: user.name,
+            role: user.role
+        });
+
+    } catch (err) {
+        console.error("SHOW PROFILE ERROR:", err);
+        res.render("publisher/Profile", {
+            error: "Could not load profile."
+        });
+    }
+};
+
+exports.updatePublisherProfile = async (req, res) => {
+    try {
+        const { name, email, password } = req.body;
+
+        const user = await User.findById(req.user.userId);
+        if (!user) {
+            return res.render("publisher/Profile", {
+                error: "User not found."
+            });
+        }
+
+        user.name = name;
+        user.email = email;
+
+        if (password && password.trim() !== "") {
+            user.passwordHash = await bcrypt.hash(password, 10);
+        }
+
+        await user.save();
+
+        res.render("publisher/Profile", {
+            success: "Profile updated successfully.",
+            username: user.username,
+            email: user.email,
+            name: user.name,
+            role: user.role
+        });
+
+    } catch (err) {
+        console.error("UPDATE PROFILE ERROR:", err);
+        res.render("publisher/Profile", {
+            error: "Failed to update profile."
         });
     }
 };
