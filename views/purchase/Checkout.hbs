@@ -38,9 +38,9 @@
                         ${{formatPriceCents user.balance}}
                     </div>
                     <div class="card-actions">
-                        <a href="/user/add-currency" class="btn-add-cart" style="padding: 10px 30px;">
+                        <button onclick="openCurrencyDialog()" class="btn-add-cart" style="padding: 10px 30px;">
                             Add Funds
-                        </a>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -89,7 +89,7 @@
                         Insufficient balance! Please add funds.
                     </p>
                     <div class="card-actions">
-                        <a href="/user/add-currency" class="btn-add-cart" style="padding: 16px 60px; font-size: 1.3em;">
+                        <a href="/user/home" class="btn-add-cart" style="padding: 16px 60px; font-size: 1.3em;">
                             Add Funds First
                         </a>
                     </div>
@@ -113,3 +113,10 @@
     </section>
 
 </main>
+
+<script src="/js/currency-dialog.js"></script>
+<script>
+    async function openCurrencyDialog() {
+        await showCurrencyDialog();
+    }
+</script>
