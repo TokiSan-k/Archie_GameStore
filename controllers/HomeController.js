@@ -1,7 +1,7 @@
 
 exports.getHome = async (req, res, next) => {
   try {
-    res.render('Home');
+    res.render('GamesHome');
   } catch (err) {
     next(err);
   }

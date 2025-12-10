@@ -113,7 +113,7 @@ exports.loginUser = async (req, res) => {
         });
 
         if (user.role === 'publisher') {
-            return res.redirect("/publisher/home");
+            return res.redirect("/publisher/stats");
         }
 
         return res.redirect("/archie-game-store-all");
