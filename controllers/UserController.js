@@ -24,3 +24,27 @@ exports.getUserHome = async (req, res) => {
         res.status(500).send("Server Error");
     }
 };
+
+exports.updateUserCurrency = async(req, res)=>{
+    try{
+        const { amount } = req.body;
+        const user_id = req.user?.userId;
+        if(!user_id){
+            console.log("USERID ERR");
+            return res.redirect("/auth/login");
+        }
+
+        await User.findByIdAndUpdate(
+            user_id,
+            {
+                $inc: { balance: amount * 100 }
+            }
+        );
+
+        res.redirect("/user/home");
+
+    }catch (err) {
+        console.error(err);
+        res.status(500).send("Server Error");
+    }
+}
