@@ -22,5 +22,6 @@ router.get("/publisher/home", isAuth, isPublisher, (req, res) => {
 router.get("/register-publisher", auth.showPublisherRegisterPage);
 router.post("/register-publisher", auth.registerPublisher);
 
-
+router.get("/publisher/profile", isAuth, isPublisher, auth.showPublisherProfile);
+router.post("/publisher/profile", isAuth, isPublisher, auth.updatePublisherProfile);
 module.exports = router;

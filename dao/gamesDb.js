@@ -121,3 +121,25 @@ exports.deleteGame = async (app_id) => {
     const result = await collection.deleteOne({ app_id: app_id });
     return result;
 };
+
+exports.getAllGamesPaginated = async (limit, skip) => {
+    const db = await ensureDbConnection();
+
+    return await db.collection("games")
+        .find({})
+        .skip(skip)
+        .limit(limit)
+        .toArray();
+};
+
+exports.findGameById = async (appId) => {
+    const db = await ensureDbConnection();
+
+    // Try number first, then fallback to string
+    return await db.collection("games").findOne({
+        $or: [
+            { app_id: appId },                 // number match
+            { app_id: String(appId) }          // string match
+        ]
+    });
+};
