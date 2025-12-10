@@ -28,7 +28,8 @@ exports.addToCart = async (req, res) => {
         const existingItem = user.cart.find(item => item.app_id === gameIdNum);
 
         if (existingItem) {
-            existingItem.quantity += qty;
+            res.json({ success: true, message: "Game already in cart", cartCount: user.cart.length });
+            return;
         } else {
             user.cart.push({ app_id: gameIdNum, quantity: qty });
         }
