@@ -27,27 +27,17 @@ exports.apiGetAllGames = async (req, res) => {
 };
 
 exports.apiGetGameDetails = async (req, res) => {
-    try {
-        const id = parseInt(req.query.id);
+    const id = req.query.id;
+    console.log("ID received:", id);
 
-        if (isNaN(id)) {
-            return res.status(400).json({ error: "Invalid game id" });
-        }
+    const game = await gamesDb.findGameById(id);
+    console.log("Game fetched:", game);
 
-        const game = await gamesDb.findGameById(id);
-
-        if (!game) {
-            return res.status(404).json({ error: "Game not found" });
-        }
-
-        const tags = Object.keys(game.tags || {});
-
-        res.status(200).json({ ...game, tags });
-
-    } catch (err) {
-        console.error("Get Game Details Error:", err);
-        res.status(500).json({ error: "Error loading game details" });
+    if (!game) {
+        return res.status(404).json({ error: "Game not found" });
     }
+
+    return res.render("game-details", { game });
 };
 
 exports.apiAddGame = async (req, res) => {
