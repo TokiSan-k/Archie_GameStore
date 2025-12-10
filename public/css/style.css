@@ -451,6 +451,16 @@ body.light-mode .filter-group select {
     align-self: flex-end;
 }
 
+.reset-link {
+    color: #000;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.reset-link:hover {
+    color: var(--primary-color);
+}
+
 .filter-btn {
     padding: 10px 25px;
     background-color: var(--primary-color);

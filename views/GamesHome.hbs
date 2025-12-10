@@ -74,7 +74,7 @@
         </div>
 
         <button type="submit" class="filter-btn">Filter</button>
-        <button type="button" class="filter-btn"><a href="/archie-game-store-all" style="color: #000; text-decoration: none;">Reset</a></button>
+        <button type="button" class="filter-btn"><a href="/archie-game-store-all" class="reset-link">Reset</a></button>
     </form>
 </div>
 
@@ -112,11 +112,9 @@ window.onclick = function(event) {
     {{#each games}}
     <div class="card" onclick="window.location.href='/archie-game?id={{this.app_id}}'">
         <div class="card-image">
-            {{!-- Only show wishlist heart for regular users, not publishers --}}
-            {{#unless (eq role "publisher")}}
+            {{!-- Wishlist heart for all logged-in users --}}
             <i class="fas fa-heart wishlist-heart" data-game-id="{{this.app_id}}" 
-               onclick="toggleWishlist({{this.app_id}}, this)" title="Add to Wishlist"></i>
-            {{/unless}}
+               onclick="toggleWishlist(event, {{this.app_id}}, this)" title="Add to Wishlist"></i>
             <img src="{{this.header_image}}" alt="{{this.name}}" onerror="this.src='https://via.placeholder.com/300x150?text=No+Image'">
         </div>
         <div class="card-content">
@@ -143,7 +141,7 @@ window.onclick = function(event) {
 
             <div class="card-actions">
                 <a href="/archie-game?id={{this.app_id}}" class="btn-read-more">Read More</a>
-                <button class="btn-add-cart" onclick="addToCart({{this.app_id}})">Add to Cart</button>
+                <button class="btn-add-cart" onclick="addToCart(event, {{this.app_id}})">Add to Cart</button>
             </div>
         </div>
     </div>
