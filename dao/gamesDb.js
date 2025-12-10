@@ -97,6 +97,8 @@ exports.findGameById = async ({ id }) => {
     return game;
 };
 
+
+
 exports.addGame = async (gameData) => {
     const db = await ensureDbConnection();
     const collection = db.collection("games");
@@ -132,14 +134,16 @@ exports.getAllGamesPaginated = async (limit, skip) => {
         .toArray();
 };
 
-exports.findGameById = async (appId) => {
-    const db = await ensureDbConnection();
+exports.apiGetGameDetails = async (req, res) => {
+    const id = req.query.id;
+    console.log("ID received:", id);
 
-    // Try number first, then fallback to string
-    return await db.collection("games").findOne({
-        $or: [
-            { app_id: appId },                 // number match
-            { app_id: String(appId) }          // string match
-        ]
-    });
-};  
+    const game = await gamesDb.findGameById(id);
+    console.log("Game fetched:", game);
+
+    if (!game) {
+        return res.status(404).json({ error: "Game not found" });
+    }
+
+    return res.render("game-details", { game });
+};
