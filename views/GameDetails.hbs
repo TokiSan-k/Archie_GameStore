@@ -1,5 +1,5 @@
 <link rel="stylesheet" href="/css/game-details.css">
-
+<link rel="stylesheet" href="../public/css/style.css">
 <div class="game-details-container">
 
     <!-- LEFT: MEDIA -->
@@ -99,9 +99,15 @@
             {{/each}}
         </div>
 
-        <button class="btn-primary" onclick="toggleWishlist({{game.app_id}}, this)">
-            <i class="fas fa-heart"></i> Add to Wishlist
-        </button>
+        <div class="card-actions" style="width: ;">
+            <button class="btn-primary" onclick="toggleWishlist({{game.app_id}}, this)">
+                <i class="fas fa-heart"></i> Add to Wishlist
+            </button>
+
+            <button class="btn-primary" onclick="addToCart({{game.app_id}})">
+                Add to Cart
+            </button>
+        </div>
     </div>
 
 </div>
@@ -117,6 +123,7 @@
 
 <!-- Include wishlist handler script -->
 <script src="/js/wishlist-handler.js"></script>
+<script src="/js/cart-handler.js"></script>
 
 <!-- JS FOR MEDIA INTERACTION  -->
 
