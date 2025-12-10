@@ -1,31 +1,59 @@
-{{! views/publisher/PublisherHome.hbs }}
+{{! views/publisher/Profile.hbs }}
 <link rel="stylesheet" href="/css/publisherDashboard.css">
 
 {{> publisherNav}}
 
-
 <section class="publisher-dashboard">
 
-        <div>
-            <h1>Welcome, {{username}}</h1>
-        </div>
+    <h1 class="page-title">My Profile</h1>
 
     {{#if error}}
-        <p class="dash-error">{{error}}</p>
+        <p class="form-error">{{error}}</p>
     {{/if}}
 
-    <!-- ONLY CHART SECTION -->
-    <section class="dash-section">
-        <h2 class="section-title">Your Game Analytics</h2>
-        <p class="section-desc">Powered by MongoDB Atlas Charts</p>
+    {{#if success}}
+        <p class="form-success">{{success}}</p>
+    {{/if}}
 
-      <div class="publisher-chart-wrapper">
-       <iframe style="background: #FFFFFF;border: none;border-radius: 2px;box-shadow: 0 2px 10px 0 rgba(70, 76, 79, .2);" width="640" height="480" src="https://charts.mongodb.com/charts-archie-gamestore-cfzrqck/embed/charts?id=2ae4539c-c65a-45a6-b154-ec59308ca7e2&maxDataAge=14400&theme=light&autoRefresh=true"></iframe>
-</div>
+    <form action="/publisher/profile" method="POST" class="publisher-form">
 
-        <div class="chart-container">
-            <iframe style="background: #FFFFFF;border: none;border-radius: 2px;box-shadow: 0 2px 10px 0 rgba(70, 76, 79, .2);" width="640" height="480" src="https://charts.mongodb.com/charts-archie-gamestore-cfzrqck/embed/charts?id=d55d5ba2-6725-4bea-9259-396178e28c02&maxDataAge=14400&theme=light&autoRefresh=true"></iframe>
+        <div class="form-group">
+            <label for="name">Publisher Name</label>
+            <input id="name" type="text" name="name" value="{{name}}" required>
         </div>
-    </section>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            
+<input id="email" type="email" name="email" value="{{email}}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="username">Username (read-only)</label>
+            <input
+                id="username"
+                type="text"
+                value="{{username}}"
+                readonly
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password">Change Password (optional)</label>
+            <input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="Enter new password"
+            >
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">
+                Update Profile
+            </button>
+        </div>
+
+    </form>
 
 </section>

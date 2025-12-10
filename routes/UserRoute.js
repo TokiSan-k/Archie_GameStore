@@ -23,4 +23,6 @@ router.use(extractUserFromCookie);
 
 router.get("/home", isAuth, userController.getUserHome);
 
+router.post("/add-currency", isAuth, userController.updateUserCurrency);
+
 module.exports = router;

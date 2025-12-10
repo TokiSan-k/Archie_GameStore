@@ -234,48 +234,53 @@ exports.processCheckout = async (req, res) => {
         const user = await User.findById(req.user.userId).lean();
         if (!user || user.cart?.length === 0) return res.redirect("/cart");
 
-        // Fetch games
+        // Fetch all games in the user's cart
         const gameIds = user.cart.map(i => i.app_id);
         const games = await Game.find({ app_id: { $in: gameIds } });
 
-        // Build purchase list + real total (skip already owned)
         let realTotalCents = 0;
         const gamesToAdd = [];
 
+        // Items formatted for PDF
         const cartItemsForInvoice = [];
 
         for (const item of user.cart) {
             const game = games.find(g => g.app_id === item.app_id);
             if (!game) continue;
 
-            // Skip if already owned
-            if (user.library.includes(item.app_id)) {
-                continue;
-            }
+            // Skip already-owned games
+            if (user.library.includes(item.app_id)) continue;
 
-            const subtotalCents = ((game.price * item.quantity) * 100);
-            realTotalCents += subtotalCents;
+            // Total cost increases by: game price * item.quantity
+            const itemCostCents = (game.price * item.quantity) * 100;
+            realTotalCents += itemCostCents;
 
             gamesToAdd.push(item.app_id);
 
+            // Determine platform string
+            const platformList = [];
+            if (game.windows) platformList.push("Windows");
+            if (game.mac) platformList.push("Mac");
+            if (game.linux) platformList.push("Linux");
+
             cartItemsForInvoice.push({
                 name: game.name,
-                quantity: item.quantity,
-                price: game.price,
-                subtotal: (subtotalCents/100)
+                platform: platformList.join(" / ") || "N/A",
+                price: game.price
             });
         }
 
-        // No new games → block purchase
+        // No new games to purchase
         if (gamesToAdd.length === 0) {
             return res.redirect("/cart?msg=already_owned");
         }
 
-        // Check balance (balance stored in cents)
+        // Check if user has enough balance
         if (user.balance < realTotalCents) {
             return res.redirect("/cart/checkout?msg=insufficient");
         }
 
+        // Deduct balance + add games + clear cart
         await User.findByIdAndUpdate(
             req.user.userId,
             {
@@ -284,30 +289,36 @@ exports.processCheckout = async (req, res) => {
                 $set: { cart: [] }
             }
         );
+        
+        const pdfData = {
+            name: user.name,
+            userName: user.username,
+            billingEmail: billingEmail || user.email,
+
+            date: new Date().toLocaleDateString(),
+
+            items: cartItemsForInvoice,
+
+            subtotal: realTotalCents / 100,
+            salesTax: 0,
+            total: realTotalCents / 100
+        };
 
         // Generate PDF
-        const pdfBuffer = await generatePdfBill({
-            name: user.name,
-            username: user.username,
-            email: user.email,
-            billingEmail: billingEmail || user.email,
-            items: cartItemsForInvoice,
-            total: (realTotalCents/100),
-            date: new Date()
-        });
+        const pdfBuffer = await generatePdfBill(pdfData);
 
-        // Send email (don't fail purchase if email fails)
+        // Try sending email
         try {
             await sendEmailWithPdf(billingEmail || user.email, pdfBuffer);
         } catch (emailErr) {
             console.error("Email failed but purchase succeeded:", emailErr.message);
         }
 
-        // Success!
-        res.redirect("/user/home?msg=success&amount=${realTotalCents/100}");
+        // Redirect success
+        return res.redirect(`/user/home?msg=success&amount=${realTotalCents / 100}`);
 
-    } catch (mainErr) {
-        console.error("Checkout failed:", mainErr);
-        res.redirect("/cart/checkout?msg=error");
+    } catch (err) {
+        console.error("Checkout failed:", err);
+        return res.redirect("/cart/checkout?msg=error");
     }
 };

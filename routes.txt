@@ -1,0 +1,50 @@
+ARCHIE GAMESTORE - API ROUTES LIST
+Base URL: http://localhost:3000
+
+--- HOME & PUBLIC ---
+GET http://localhost:3000/archie-home/
+GET http://localhost:3000/archie-game-store-all
+GET http://localhost:3000/archie-game
+
+--- AUTHENTICATION ---
+GET  http://localhost:3000/auth/login
+POST http://localhost:3000/auth/login
+GET  http://localhost:3000/auth/register
+POST http://localhost:3000/auth/register
+GET  http://localhost:3000/auth/logout
+
+--- PUBLISHER (Requires Auth) ---
+GET  http://localhost:3000/publisher/home
+GET  http://localhost:3000/publisher/add-game
+POST http://localhost:3000/publisher/add-game
+GET  http://localhost:3000/publisher/manage-games
+POST http://localhost:3000/publisher/manage-games/:app_id/delete
+GET  http://localhost:3000/publisher/manage-games/:app_id/edit
+POST http://localhost:3000/publisher/manage-games/:app_id/edit
+GET  http://localhost:3000/publisher/stats
+
+--- USER (Requires Auth) ---
+GET http://localhost:3000/user/home
+
+--- API (DATA) ---
+GET    http://localhost:3000/api/archie-game/all
+GET    http://localhost:3000/api/archie-game/details
+POST   http://localhost:3000/api/archie-game/add-game
+PUT    http://localhost:3000/api/archie-game/update-game
+DELETE http://localhost:3000/api/archie-game/delete-game
+
+--- CART ---
+GET  http://localhost:3000/cart/
+POST http://localhost:3000/cart/add
+POST http://localhost:3000/cart/remove
+POST http://localhost:3000/cart/update
+POST http://localhost:3000/cart/clear
+GET  http://localhost:3000/cart/checkout
+POST http://localhost:3000/cart/checkout
+
+--- WISHLIST ---
+GET  http://localhost:3000/wishlist/
+POST http://localhost:3000/wishlist/add
+POST http://localhost:3000/wishlist/remove
+GET  http://localhost:3000/wishlist/api/items
+GET  http://localhost:3000/wishlist/check/:gameId

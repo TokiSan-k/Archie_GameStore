@@ -21,10 +21,14 @@
             <div style="font-size: 2.8em; font-weight: bold; color: var(--primary-color); margin: 15px 0;">
                 ${{formatPriceCents user.balance}}
             </div>
-            <a href="/user/add-currency" class="filter-btn" style="display: inline-block; padding: 12px 32px; font-size: 1.1em; background: var(--primary-color); color: #000; text-decoration: none;">
+            <button 
+                onclick="openCurrencyDialog()" 
+                class="filter-btn" 
+                style="display: inline-block; padding: 12px 32px; font-size: 1.1em; background: var(--primary-color); color: #000; text-decoration: none;">
                 <i class="fas fa-plus-circle" style="margin-right: 8px;"></i>
                 Add Currency
-            </a>
+            </button>
+
         </div>
     </div>
 </section>
@@ -140,6 +144,13 @@
     carousel.addEventListener('scroll', toggleArrows);
     window.addEventListener('load', toggleArrows);
     window.addEventListener('resize', toggleArrows);
+
+</script>
+<script src="/js/currency-dialog.js"></script>
+<script>
+    async function openCurrencyDialog() {
+        await showCurrencyDialog();
+    }
 </script>
 
 <style>
