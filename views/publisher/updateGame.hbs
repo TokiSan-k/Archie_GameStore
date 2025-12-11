@@ -151,4 +151,25 @@
 document.getElementById("previewImageInput").addEventListener("input", (e) => {
     document.getElementById("previewImage").src = e.target.value || "/images/default-placeholder.jpg";
 });
+
+document.getElementById("previewNameInput").addEventListener("input", (e) => {
+    document.getElementById("previewName").innerText = e.target.value || "Game Name";
+});
+
+document.getElementById("previewPriceInput").addEventListener("input", (e) => {
+    document.getElementById("previewPrice").innerText = e.target.value ? "$" + e.target.value : "$0.00";
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const imgInput = document.getElementById("previewImageInput");
+    const previewImg = document.getElementById("previewImage");
+
+    if (imgInput) {
+        imgInput.addEventListener("input", (e) => {
+            previewImg.src = e.target.value || "/images/default-placeholder.jpg";
+        });
+    }
+
+});
 </script>
